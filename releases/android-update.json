@@ -2,11 +2,11 @@
   "schema": "org.stablescouncil.android-update.v1",
   "channel": "test",
   "packageName": "org.stablescouncil.stables",
-  "versionName": "0.0.14.046",
-  "versionCode": 14046,
-  "downloadUrl": "https://github.com/StablesCouncil/stables-app/releases/download/app-v0.0.14.046/Stables_v0.0.14.046.apk",
-  "sha256": "49c2ef3fa05e47e3227ac9672c294cae2269102b6c978483049c3855a98f48e2",
+  "versionName": "0.0.14.104",
+  "versionCode": 14104,
+  "downloadUrl": "https://github.com/StablesCouncil/stables-app/releases/download/app-v0.0.14.104/Stables_v0.0.14.104.apk",
+  "sha256": "b6f5e73e5bff4c6fdd24fec05a65ecab223cd0248fdb039e4bd458638ba075f3",
   "signerSha256": "dabb1b2a79b134b6008e6401735d649c140b51f2c4a83eb001b2ffdad5ce5dd4",
   "releasesPageUrl": "https://github.com/StablesCouncil/stables-app/releases",
-  "publishedAt": "2026-10-25T00:00:00Z"
+  "publishedAt": "2026-11-15T00:00:00Z"
 }

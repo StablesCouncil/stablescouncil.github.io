@@ -1,15 +1,15 @@
 {
   "version": "0.3",
-  "generatedAt": "2026-10-25",
-  "builtAt": "2026-10-25",
+  "generatedAt": "2026-11-15",
+  "builtAt": "2026-11-15",
   "bcpStatus": "normal-standby",
   "onionAddress": "ipgrd3e7jwwkk7yzay4k2ft3vwbsgig62v6mdaqws3mato64hfwwr7yd.onion",
   "streams": {
     "androidApk": {
-      "file": "downloads/Stables_v0.0.14.046.apk",
-      "version": "v0.0.14.046",
-      "sha256": "49C2EF3FA05E47E3227AC9672C294CAE2269102B6C978483049C3855A98F48E2",
-      "source": "1_development/stream_1_app/work/standalone-android/stables-android/dist/Stables_v0.0.14.046.apk"
+      "file": "downloads/Stables_v0.0.14.104.apk",
+      "version": "v0.0.14.104",
+      "sha256": "B6F5E73E5BFF4C6FDD24FEC05A65ECAB223CD0248FDB039E4BD458638BA075F3",
+      "source": "1_development/stream_1_app/work/standalone-android/stables-android/dist/Stables_v0.0.14.104.apk"
     },
     "desktopApp": {
       "status": "planned"
@@ -19,7 +19,7 @@
     "minidapp": "Retired 2026-10-19. The last MiniDapp package was v0.0.14.017.",
     "webapp": "Retired 2026-10-19. The web app is an internal development preview, not a public download."
   },
-  "essentialsArchive": "downloads/Stables_essentials_2026-10-25.zip",
+  "essentialsArchive": "downloads/Stables_essentials_2026-11-15.zip",
   "files": [
     {
       "path": "assets/brand/master_wordmark_transparent.png",
@@ -62,9 +62,9 @@
       "sha256": "94B538B136AD7EDB5975E52A230154413DFFAD01614D9891D4411648B28FEADA"
     },
     {
-      "path": "downloads/Stables_essentials_2026-10-25.zip",
-      "bytes": 15156662,
-      "sha256": "279B94D8705453575139FB0F84619FD1F3722C77CC4E9B117CDF912B774BA22D"
+      "path": "downloads/Stables_essentials_2026-11-15.zip",
+      "bytes": 15234022,
+      "sha256": "3536848C94A35A8D9996D57854E98C7A3A3FC3002637A278450B862D26B32678"
     },
     {
       "path": "downloads/Stables_v0.0.0.3.31.apk.sha256",
@@ -87,9 +87,9 @@
       "sha256": "902A05C66E49178F4BE18D35696330A1603B52B09C47947D07DBE4956343AD26"
     },
     {
-      "path": "downloads/Stables_v0.0.14.046.apk",
-      "bytes": 25174033,
-      "sha256": "49C2EF3FA05E47E3227AC9672C294CAE2269102B6C978483049C3855A98F48E2"
+      "path": "downloads/Stables_v0.0.14.104.apk",
+      "bytes": 25242187,
+      "sha256": "B6F5E73E5BFF4C6FDD24FEC05A65ECAB223CD0248FDB039E4BD458638BA075F3"
     },
     {
       "path": "downloads/VERIFY.txt",
@@ -99,7 +99,7 @@
     {
       "path": "index.html",
       "bytes": 21339,
-      "sha256": "7E0DE9AEBF299B876CE7C14663F7F00433C9270E8DEBF66C62C6AC87D174FE5B"
+      "sha256": "13EDB8F9456B431BE40F32740CB1041F2A9745E3E03F4892B788B6B98FD832F7"
     },
     {
       "path": "knowledge/communication_plan_overview.md",
@@ -123,8 +123,8 @@
     },
     {
       "path": "knowledge/llms.txt",
-      "bytes": 147739,
-      "sha256": "6560C0750D8147779F99A4B9B000C2DD5679A23DC8FB3853630011AD474BBF7A"
+      "bytes": 181426,
+      "sha256": "E878DC78D928B8F48C278E7DD0A952A7E2D96471AA4A581E75A4F5644C820FFA"
     },
     {
       "path": "knowledge/minidapp_demo_overview.md",
@@ -133,8 +133,8 @@
     },
     {
       "path": "knowledge/minidapp_latest_README.md",
-      "bytes": 2529,
-      "sha256": "3534FC558FD57B9B1F3FA24F2953B56A790C4B78B7C354BB98C7B58D067B895B"
+      "bytes": 2560,
+      "sha256": "48512DA254E71ACE0FF4375B2D4A7E2CDE6C778F4D07678C3712DE33EFA2EE16"
     },
     {
       "path": "knowledge/minidapp_showcase_app.md",
@@ -158,13 +158,13 @@
     },
     {
       "path": "knowledge/website_presentation.md",
-      "bytes": 5227,
-      "sha256": "6B9B87CCEB50A8B220D90C04C32F0FC1D6CA2A264845D337CAE08C0309FCB048"
+      "bytes": 5308,
+      "sha256": "F308AD517AA497632CDC5BDE25147F7C69C9152F9154045D4EABE984D1632CB5"
     },
     {
       "path": "minima_continuity.html",
       "bytes": 3151,
-      "sha256": "EE50623FEA99B355B2F7BE727758467CC06270F798D1265A5610B7819BBA8AF2"
+      "sha256": "2C1D22A42761D4A205D0AA091D56E6FDD5DDBB95317D68B76706D2FD339C69D3"
     },
     {
       "path": "notices/index.json",

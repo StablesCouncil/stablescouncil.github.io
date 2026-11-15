@@ -4,17 +4,20 @@ Stables is an experimental, protocol-focused research project built on Winiwa.
 The project explores minting, burning, oracle, and collateralization mechanisms
 for a non-custodial, censorship-resistant monetary system.
 
-## What changed in this version (test v0.0.14.046)
+## What changed in this version (test v0.0.14.104)
 
-One Android app: it uses its built-in node, or Minima Core on the same phone. The MiniDapp is retired; a desktop app is coming. The changelog lists each step since v0.0.14.017.
+One Android app: it uses its built-in node, or a node app on the same phone. The changelog lists each step since v0.0.14.046.
 
-- Pay with the Stables card by scanning a code: the payment goes to the other phone over the Minima network, without Bluetooth, and is confirmed back within about a minute.
-- A payment by code and its settle-up messages are encrypted for the receiver; the screens say plainly what stays visible on the network.
-- A tap that breaks is finished by itself over the network 20 seconds later; a payment that never arrived is refunded.
-- The screen lock while paying: Get paid locks at the first touch, a tap on the panel locks earlier, the slider always opens it; turning the phone no longer restarts a payment.
-- Every coin is always counted in the Wallet total, also while the card reads or money is on its way to Savings.
-- Card money survives a resync of the node: the phone keeps a copy of each deposit proof and gives it back to the node after a resync (proven on Minima Core 1.7.2).
-- Resyncing Minima Core is guided step by step, one button per step; Stables does every step it can by itself.
+- Stables works with any node app on your phone (Minima Core, BlackBear, PandaBear) or its built-in node, names the one in use, and never switches by itself.
+- When your node hears from only one other node, or none, the app says so: the balance may not be the network's, and Send asks you to be sure.
+- StablesAgent answers inside the app, and after every answer you can go back to the menu.
+- No outside website can reach the app's phone functions or its node, and your 24 words open only in a protected screen.
+- The Wallet and the alerts show only what you did; the card's own upkeep appears on Activity when you ask for it.
+- Card money uses the card's new vault: if the approvers never decide a withdrawal, five guardians can pay it themselves.
+- Stables asks Minima Core much less, and no screen keeps animating, so the phone stays cool.
+- The built-in node catches up with one download, without running out of memory.
+- In an amount, a comma or a dot is always the decimal mark.
+- Private messages: the Chat page opens Parlons! today; messages inside Stables are coming.
 - The Stables card is an experiment awaiting an independent security review, and the app says so.
 
 ## Status
