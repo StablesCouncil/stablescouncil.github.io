@@ -1,6 +1,6 @@
 # Stables Council Knowledge Base
 > This file is generated for external AI models (like ChatGPT, Claude) to ingest the complete public knowledge base of the Stables ecosystem from a single URL.
-> Last updated: 2026-11-14
+> Last updated: 2026-11-15
 
 
 
@@ -97,9 +97,14 @@ The Network section in Settings and updates shows one of these.
 - **Up to date.** The node holds the newest block. Balances are current and everything works.
 - **Updating.** The node is behind the network and is trying to catch up. It also says how old the
   newest block it holds is, and whether the gap is closing.
+- **One peer** or **Alone** (from v0.0.14.104). The node hears from only one other node, or none, so it is shown as out of step instead of "Up to date", and the status says why. The Wallet keeps the balance and says it may not be the network's. Send says so above Confirm send, and sending stays the person's choice. The signal comes from the person's own node only. The chain's pace only adds a warning.
 - **Connecting.** The node is starting. Normal for the first seconds after opening the app.
 - **Not connected.** The node is not running, or could not be reached. Close and reopen the app,
   and check that background mode is on.
+
+## Which node Stables uses (from v0.0.14.104)
+
+Stables uses its built-in node or any node app on the phone (Minima Core, BlackBear or PandaBear). Settings lists the built-in node and every node app installed, and highlights the one in use. Stables never moves to another node by itself. Its buttons open the node app in use, and the resync guide gives that app's own steps.
 
 ## Why your balance is not shown as confirmed while it says Updating
 
@@ -924,7 +929,7 @@ The **Test channel** (`dapp/3-test/`) is the sole active Stables development lin
 - **What ships:** the standalone Android app with its own Minima node on the phone, the trustless Winiwa faucet, **xWiniwa mint and burn at par (one for one, both directions)** through the vault covenant, Winiwa and xWiniwa send and receive, honest four-state balance truth, and the support pages.
 - **Trustless flows:** the faucet and the par vault run through KISS VM covenants; the issuer seeded the pools but does not sign user transactions and need not be online.
 - **Deferred out of this test:** USDw and every stablecoin, the fiat display currencies, all trading (Trade, Exchange, Bulk Orders, order books, liquidity), Coverage Funds, market-priced or forward xWiniwa issuance, merchant and Ambassador tools, the On/Off ramp, and Treasury and Council governance surfaces. Deferred means switched off in the build, not cancelled.
-- **Delivery:** the one public product is the **Android app** (v0.0.14.046, GitHub release `StablesCouncil/stables-app` tag `app-v0.0.14.046`, download at https://stablescouncil.org/#download). It has two connection modes: its built-in node, or Minima Core on the same phone. A native desktop app is coming. The MiniDapp is retired (v0.0.14.017 was the last `.mds.zip`), and the web version is for internal testing only, not offered to testers. The Stables card is an experiment that needs a thorough security review by independent experts before it can be considered for production. Each node is its own wallet. The separate Core-connected app is retired.
+- **Delivery:** the one public product is the **Android app** (v0.0.14.104, GitHub release `StablesCouncil/stables-app` tag `app-v0.0.14.104`, download at https://stablescouncil.org/#download). It has two connection modes: its built-in node, or Minima Core on the same phone. A native desktop app is coming. The MiniDapp is retired (v0.0.14.017 was the last `.mds.zip`), and the web version is for internal testing only, not offered to testers. The Stables card is an experiment that needs a thorough security review by independent experts before it can be considered for production. Each node is its own wallet. The separate Core-connected app is retired.
 - **Production phase:** substituting Winiwa for real Minima and enabling real stablecoin issuance is a future phase that begins only after this work is proven.
 
 For the binding scope statement see **`release_scope_boundary.md`**, and for detail see **`minidapp_test_channel_overview.md`**, both in this brain base.
@@ -1450,7 +1455,7 @@ Mint chart that is not in the product.*
 | **Test** (`dapp/3-test/`) | **Active** | The sole active development line and the basis of the first community test. Real Winiwa and xWiniwa on Minima mainnet, with **no value**. |
 
 If someone asks which they should use, the answer is the **test channel**, through the
-Android app (v0.0.14.046, one download at https://stablescouncil.org/#download; it uses the built-in node or Minima Core, and the separate Core-connected app is retired). The MiniDapp is retired after v0.0.14.017 and the web version is for internal testing only; neither is offered to testers. A native desktop app is coming. The frozen
+Android app (v0.0.14.104, one download at https://stablescouncil.org/#download; it uses the built-in node or Minima Core, and the separate Core-connected app is retired). The MiniDapp is retired after v0.0.14.017 and the web version is for internal testing only; neither is offered to testers. A native desktop app is coming. The frozen
 demo package `v0.0.0.3.45` is history, not something to point a new tester at.
 
 ## Do not assert a version from memory
@@ -1557,7 +1562,8 @@ later Council decision and a completed handover.
 
 ## How to access the test channel
 
-1. **Android app, v0.0.14.046, testing release 2026-10-25.** One app, file `Stables_v0.0.14.046.apk`. Install from https://stablescouncil.org/#download or from the GitHub release `StablesCouncil/stables-app`, tag `app-v0.0.14.046`. New in this release: pay with the Stables card by scanning a code, over the Minima network and encrypted for the receiver (see `stables_card.md`); a broken tap is finished by itself; card money survives a resync of the node, and resyncing Minima Core is guided step by step (see `app_node_sync_and_resync.md`). Verify the SHA-256 published with the release. Install a new version over the old one and never uninstall: the wallet stays on the device.
+1. **Android app, v0.0.14.104, testing release 2026-11-15.** One app, file `Stables_v0.0.14.104.apk`. Install from https://stablescouncil.org/#download or from the GitHub release `StablesCouncil/stables-app`, tag `app-v0.0.14.104`. SHA-256 of the file: `b6f5e73e5bff4c6fdd24fec05a65ecab223cd0248fdb039e4bd458638ba075f3`. Signer certificate SHA-256: `dabb1b2a79b134b6008e6401735d649c140b51f2c4a83eb001b2ffdad5ce5dd4`. Install a new version over the old one and never uninstall: the wallet stays on the device.
+   New in this release: Stables uses its built-in node or any node app on the phone (Minima Core, BlackBear or PandaBear). Settings highlights the one in use and Stables never switches by itself. When the node hears from only one other node, or none, the status reads "One peer" or "Alone" instead of "Up to date"; the Wallet says the balance may not be the network's, Send says so above Confirm send, and sending stays the person's choice. The signal comes from the person's own node only. StablesAgent answers inside the app, and every answer has a way back to the menu. No outside website can reach the app's phone functions or its node, and the 24 words open only in a protected screen. Pay-by-code and the resync guide arrived in v0.0.14.046 (see `stables_card.md` and `app_node_sync_and_resync.md`).
    The app uses the node built into Stables, or Minima Core on the same phone. On a new install, when Minima Core is present, Stables asks which one to use. Later, Settings and updates, Node, offers the other one. Each node is its own wallet. Switching moves no funds and restarts Stables. To use Minima Core, allow Stables inside Core. A payment through Minima Core is not claimed for this release.
 2. **The separate Core-connected app is retired.** It is not offered. Someone who still has that old app installs Stables, chooses Minima Core, allows Stables in Core, and can then remove the old app.
 3. **The MiniDapp is retired.** v0.0.14.017 was the last release with a `.mds.zip`. It is no longer offered to testers.
@@ -2101,7 +2107,7 @@ in the build.
 
 ## What a tester can do
 
-- Install the **Stables Android app** (v0.0.14.017). It is one app. It can run its own Minima node, or use Minima Core on the same phone (official Minima Core, app `org.minima.core`, version 1.7.2 and later, or the older Minima Core app `org.minimarex.minimacore`; with both installed, Settings and updates, Node chooses). The person chooses on first open when Core is present, and later under Settings and updates, Node. Each node is its own wallet. The separate Core-connected app is retired.
+- Install the **Stables Android app** (v0.0.14.104). It is one app. It can run its own Minima node, or use Minima Core on the same phone (official Minima Core, app `org.minima.core`, version 1.7.2 and later, or the older Minima Core app `org.minimarex.minimacore`; with both installed, Settings and updates, Node chooses). The person chooses on first open when Core is present, and later under Settings and updates, Node. Each node is its own wallet. The separate Core-connected app is retired.
 - Claim **Winiwa** from the on-chain faucet covenant.
 - Put Winiwa or xWiniwa on the **Stables card** from Savings (Manage card), **pay another phone by holding the two phones together**, with no network needed, and take money back to Savings. Each coin on the card is held by a one-use key inside the phone's secure chip. The card needs an Android phone whose chip makes one-use keys; it was tested on a Pixel 7 Pro (stock Android) and a Pixel 7 (GrapheneOS). On any other device the card shows "Not on this device" and takes nothing. The Stables card is an experiment: it needs a thorough security review by independent experts before it can be considered for production. A withdrawal to Savings (a Remove) is checked by the test approvers within a minute or two of reaching the chain, and the money reaches Savings about 2 hours after the approval: since the R2T5 card vault (October 2026) every approved withdrawal waits about 144 blocks, the window in which independent guardians can freeze a wrong approval. If the approvers stay silent but alive, the vault allows a withdrawal to be paid after about 3 days with no approver key (no program posts it by itself yet: the guardian program will; until then it is posted by hand); if the approvers disappear, withdrawals wait for new approvers instead of paying out, so nobody can empty the vault by removing the approvers. Money still in the earlier R2T3 vault is approved within minutes and pays without the 2-hour wait. The on-chain evidence, every chip signature included, is public at https://stablescouncil.org/stables-card-evidence/.
 - **Mint** Winiwa into **xWiniwa** at par, one for one, through the on-chain vault covenant.
@@ -2157,9 +2163,9 @@ test-token address. A tester needs a small amount of real MINIMA to pay signing 
 
 ## How the app reaches the chain
 
-The Android artifact is one **Stables app** (v0.0.14.017, published 2026-10-19). It can run **its own Minima node inside the app**, or use **Minima Core** already on the phone. The person chooses on a new install when Core is present, and later in Settings and updates, Node. Each choice is its own wallet. Switching moves no funds and restarts the app. The separate Core-connected download is retired.
+The Android artifact is one **Stables app** (v0.0.14.104, testing release 2026-11-15). It can run **its own Minima node inside the app**, or use **Minima Core** already on the phone. The person chooses on a new install when Core is present, and later in Settings and updates, Node. Each choice is its own wallet. Switching moves no funds and restarts the app. The separate Core-connected download is retired.
 
-- Install from **https://stablescouncil.org/#download** or from the GitHub release **StablesCouncil/stables-app, tag app-v0.0.14.017**, file `Stables_v0.0.14.017.apk`. Verify the SHA-256 published with the release before installing an APK from anywhere else.
+- Install from **https://stablescouncil.org/#download** or from the GitHub release **StablesCouncil/stables-app, tag app-v0.0.14.104**, file `Stables_v0.0.14.104.apk`. Verify the SHA-256 published with the release before installing an APK from anywhere else.
 - With the built-in node, nothing else has to be installed. There is no RPC address and no RPC password. With Minima Core, allow Stables inside Core. Stables does not ask for an RPC address in either case.
 - **Each node keeps its own wallet.** In the built-in mode the wallet lives inside Stables. In Minima Core mode, Minima Core holds the wallet and the seed. Stables never asks for a seed phrase or a vault key. Anyone asking a user for one is attacking them. Install a new version over the old one; **do not uninstall**.
 - Through official Minima Core 1.7.2 on a Pixel 7 (GrapheneOS), the test signed and posted a faucet claim, a mint and card Adds from the Core wallet, and card payments between two phones worked. That is the extent of the claim for Minima Core; the built-in node remains the reference.
@@ -2188,17 +2194,17 @@ truthful about proof, not a bug.
 
 ## Status of the release itself
 
-Stables v0.0.14.017 is the testing release dated 2026-10-19. It is the last release that also shipped a MiniDapp `.mds.zip`; from now on Stables is one Android app. It succeeds v0.0.14.002 from 2026-10-17. Its headline is the Stables card on its next vault and on official Minima Core:
+Stables v0.0.14.104 is the current testing release, dated 2026-11-15. It succeeds v0.0.14.046 from 2026-10-25. Stables is one Android app; the MiniDapp was retired after v0.0.14.017. What is new in v0.0.14.104:
 
-- **The R2T5 card vault.** New card money goes into the R2T5 vault on Minima mainnet. A withdrawal to Savings is checked by the test approvers within a minute or two and reaches Savings about 2 hours after the approval: the window in which independent guardians can freeze a wrong approval. The chain refuses a second payout of the same coin. If the approvers stay silent but alive, the vault allows a withdrawal to be paid after about 3 days with no approver key (no program posts it by itself yet: the guardian program will; until then it is posted by hand); if the approvers disappear, withdrawals wait for new approvers. Guardians who stop showing up can be replaced by election. The app shows when the approvers approved a withdrawal and when the money reaches Savings.
-- **Official Minima Core.** Stables links to official Minima Core 1.7.2 (`org.minima.core`) as well as the older Minima Core app; reads through Core take tens of milliseconds instead of seconds. Allow Stables inside Minima Core, Apps (Enable, and Admin to send). The first payment a new Core wallet signs can take about 20 seconds inside Core; later ones are faster.
-- **Nothing left to guess.** A card Add appears at once in the transaction list as In process, waits its turn behind other transactions, tries again while coins from a previous transaction settle, and if it finally fails stays in the list as Failed with its reason, Savings given back. A claimed or minted amount shows as +amount under Savings until it can be spent. A built-in node that fell far behind updates itself, restarts by itself and shows one progress line.
-- **Limits you can override.** A card payment above the receiving phone's own limit is explained on both phones; the receiver can accept it once with its fingerprint or payment code, then the phones are held together again.
-- **Smaller details.** MAX on the card shows the round figure; amount fields take at most 8 decimals; a phone answers taps as a card only while Get paid is open; Android's own Hold to reader screen no longer interrupts a payment.
+- **Your node.** Stables uses its built-in node or any node app on the phone (Minima Core, BlackBear or PandaBear), highlights the one in use and never moves to another node by itself. When the node hears from only one other node, or none, the status reads "One peer" or "Alone" instead of "Up to date": the Wallet keeps the balance and says it may not be the network's, and Send says so above Confirm send (sending stays the person's choice). The signal comes from the person's own node only. The built-in node catches up after days away without running out of memory, and Stables asks Minima Core much less.
+- **Security.** No outside website can reach the app's phone functions or its node; the 24 words open only in a protected screen of the app; the card's attestation check is tightened.
+- **StablesAgent** answers inside the app, and after every answer the person can go back to the menu.
+- **The Stables card** uses its new vault: if the approvers never decide a withdrawal, five guardians can pay it themselves. A Remove reads "Approved" only when the phone has checked the approval by itself. After a resync, the card fetches fresh deposit proofs from other phones, paid with one atom of SAND, a free maintenance token every wallet claims once.
+- **Wallet and Activity.** The Wallet and the alerts show only what the person did; the card's own upkeep appears on Activity with "Show technical transactions". In an amount, a comma or a dot is always the decimal mark.
 
 The Stables card is an experiment. It needs a thorough security review by independent experts before it can be considered for production. The evidence for the card, with the contracts and the code to check it, is at https://stablescouncil.org/stables-card-evidence/.
 
-The release is `StablesCouncil/stables-app`, tag `app-v0.0.14.017`, with the download at https://stablescouncil.org/#download. It is an early testing update for the Minima community. Stablecoin issuance, trading, merchant business tools and production use remain outside this release. Winiwa and xWiniwa have no value. Report problems through the in-app feedback page.
+The release is `StablesCouncil/stables-app`, tag `app-v0.0.14.104`, with the download at https://stablescouncil.org/#download. It is an early testing update for the Minima community. Stablecoin issuance, trading, merchant business tools and production use remain outside this release. Winiwa and xWiniwa have no value. Report problems through the in-app feedback page.
 
 The app can appear while the node boots, but payments still require fresh status and wallet proofs. Card-speed checkout, guaranteed cold-payment readiness and isolated battery efficiency have not been established. A Minima Core resync (megammrsync) rebuilds that Core's chain data and can make the card's deposit proofs unavailable until the app repairs them; finish any card operation before resyncing Minima Core.
 

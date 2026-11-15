@@ -10,9 +10,14 @@ The Network section in Settings and updates shows one of these.
 - **Up to date.** The node holds the newest block. Balances are current and everything works.
 - **Updating.** The node is behind the network and is trying to catch up. It also says how old the
   newest block it holds is, and whether the gap is closing.
+- **One peer** or **Alone** (from v0.0.14.104). The node hears from only one other node, or none, so it is shown as out of step instead of "Up to date", and the status says why. The Wallet keeps the balance and says it may not be the network's. Send says so above Confirm send, and sending stays the person's choice. The signal comes from the person's own node only. The chain's pace only adds a warning.
 - **Connecting.** The node is starting. Normal for the first seconds after opening the app.
 - **Not connected.** The node is not running, or could not be reached. Close and reopen the app,
   and check that background mode is on.
+
+## Which node Stables uses (from v0.0.14.104)
+
+Stables uses its built-in node or any node app on the phone (Minima Core, BlackBear or PandaBear). Settings lists the built-in node and every node app installed, and highlights the one in use. Stables never moves to another node by itself. Its buttons open the node app in use, and the resync guide gives that app's own steps.
 
 ## Why your balance is not shown as confirmed while it says Updating
 
