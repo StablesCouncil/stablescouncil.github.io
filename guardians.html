@@ -142,7 +142,7 @@
   <meta property="og:site_name" content="Stables">
   <meta property="og:url" content="https://stablescouncil.org/guardians.html">
   <meta property="og:title" content="Stables | Card Guardians">
-  <meta property="og:description" content="The Stables card's nine guardians: who they are, what they watch, their seats and check-ins on Minima mainnet. Test tokens, no value.">
+  <meta property="og:description" content="The Stables card&#x27;s nine guardians: who they are, what they watch, their seats and check-ins on Minima mainnet. Test tokens, no value.">
   <meta property="og:image" content="https://stablescouncil.org/brand/assets/stables-social-card-v1.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1774">
@@ -150,7 +150,7 @@
   <meta property="og:image:alt" content="Stables logo and wordmark, Be your bank, on a dark petrol background">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Stables | Card Guardians">
-  <meta name="twitter:description" content="The Stables card's nine guardians: who they are, what they watch, their seats and check-ins on Minima mainnet. Test tokens, no value.">
+  <meta name="twitter:description" content="The Stables card&#x27;s nine guardians: who they are, what they watch, their seats and check-ins on Minima mainnet. Test tokens, no value.">
   <meta name="twitter:image" content="https://stablescouncil.org/brand/assets/stables-social-card-v1.png">
   <meta name="twitter:image:alt" content="Stables logo and wordmark, Be your bank, on a dark petrol background">
 <!-- /Stables social card -->
@@ -238,6 +238,36 @@
     </div>
   </div>
   <p class="note">The rules these groups follow are written into the vault when it is created. Today the Stables lab sets them and operates every role. The Stables Council, the community, will decide them, and will choose who operates each role, by bidding and for a fixed term, with pay that rises with the quality of the service.</p>
+
+  <div class="section-t" id="checks">How a request is checked</div>
+  <div class="card role">
+    <p class="lead">Moving card money back to Savings is the one moment money leaves the vault. Each request is checked twice, by two separate groups, before the vault pays.</p>
+    <div class="role-cols">
+      <div>
+        <div class="col-t">Step by step</div>
+        <ul class="unstop">
+          <li><b>1. You ask.</b> The app posts your request on Minima. It carries its own proof: the signature of every phone the money passed through, and the hardware certificate behind each key.</li>
+          <li><b>2. The approvers check.</b> Each of the three approver machines checks the request by itself, on its own Minima node, with the same checking code the app uses: every signature on the money's path, every hardware certificate, and that this money was not already paid out or passed on. Seven of the eleven keys must then sign the decision, called a seal.</li>
+          <li><b>3. The wait.</b> An approved request becomes payable at least 3 hours after its seal, usually close to 4. That time belongs to the guardians.</li>
+          <li><b>4. The guardians check again.</b> Each guardian program runs beside its own Minima node. Every 5 minutes it runs the same check on every request, rebuilds each seal's approved and refused lists from the chain, and compares them with what it found itself.</li>
+          <li><b>5. The vault pays.</b> Once the wait is over the vault pays the address the card's own key signed, and only that address. It keeps the list of money already paid on chain, so the same money is paid once.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-t">How a wrong payout is blocked</div>
+        <ul class="unstop">
+          <li><b>The approvers refuse it.</b> A request that fails the check is listed as refused in a seal, with its proof on chain, and is set apart.</li>
+          <li><b>One guardian stops it.</b> A single guardian signature during the wait sets the request apart. From then on it is paid only with five guardian signatures, once the approvers have approved it again or after 3 days. An approval never gets past a stop.</li>
+          <li><b>An approval a guardian did not pass is stopped at once.</b> The guardian program stops any request the approvers approved that its own check did not pass.</li>
+          <li><b>Three guardians freeze everything.</b> All payouts pause, the 3-day rule included, until five guardians lift the freeze.</li>
+          <li><b>The vault limits each day.</b> Approved payouts are capped at 2,500 per day in each of a token's 8 record shards, and payouts under the 3-day rule at 125. One request is at most 2,500.</li>
+          <li><b>Money only goes home.</b> A payout always goes to the address the card's own key signed. A guardian can delay a payout, and can never send it anywhere else.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="quiet"><b>Where this stands today.</b> On Minima mainnet, with test tokens, these have been carried out with real phones: a refusal, a stop and its release by five guardians, a freeze and its release, and a payout under the 3-day rule. The overrule of a refusal by five guardians is written in the vault's script and passes its tests against that script; its first run on mainnet is still to come.</p>
+    <p class="quiet">The guardian programs run read only today: they check, record and alert, and a person posts each stop or release with the program. A stop holds until five guardians release it, so a guardian's mistake costs time, never money. Every approver and guardian key is still held by the Stables lab, and an independent review comes before any real money.</p>
+  </div>
 
   <div class="err" id="err"></div>
 

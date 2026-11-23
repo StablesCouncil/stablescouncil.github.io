@@ -19,7 +19,7 @@
 //   [data-demo-published-version] shows the demo label, e.g. the links hub badge
 //   [data-test-channel-version]   the current test label and its truth statement
 (function () {
-  var PUBLISHED_DEMO_VERSION = '0.0.14.104';
+  var PUBLISHED_DEMO_VERSION = '0.0.14.161';
   var TEST_CHANNEL_VERSION = PUBLISHED_DEMO_VERSION;
   /* The release is one Android app (built-in node or Minima Core).
      This one version drives the Android download

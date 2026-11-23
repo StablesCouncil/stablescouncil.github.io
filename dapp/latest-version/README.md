@@ -1,10 +1,10 @@
-# Stables testing release v0.0.14.104
+# Stables testing release v0.0.14.161
 
-Release date: 2026-11-15. Stables is one Android app: it runs its own built-in Minima node, or uses a node app on the same phone (Minima Core, BlackBear or PandaBear). A desktop app is coming.
+Release date: 2026-11-23. Stables is one Android app: it connects to the Minima network through its own built-in access point, or through an access point app on the same phone (Minima Core, BlackBear or PandaBear). This is the last release before the stablecoin.
 
-- `Stables_v0.0.14.104.apk`: the Android app. SHA-256 `b6f5e73e5bff4c6fdd24fec05a65ecab223cd0248fdb039e4bd458638ba075f3`, signer certificate SHA-256 `dabb1b2a79b134b6008e6401735d649c140b51f2c4a83eb001b2ffdad5ce5dd4`.
+- `Stables_v0.0.14.161.apk`: the Android app. SHA-256 `346e936008b16a45e4615f46c8dd82b77896117d993f9be646d5e577645cbf6c`, signer certificate SHA-256 `dabb1b2a79b134b6008e6401735d649c140b51f2c4a83eb001b2ffdad5ce5dd4`.
 - Download page: https://stablescouncil.org/#download
 
-What is new: use any node app on the phone (Minima Core, BlackBear, PandaBear) or the built-in node; a node that hears from only one other node, or none, is shown as out of step; StablesAgent answers in the app; no outside website can reach the app, and the 24 words open only in a protected screen; the card uses its new vault, where guardians can pay a withdrawal themselves; Stables asks Minima Core much less. The Stables card is an experiment awaiting an independent security review.
+What is new: the built-in access point runs Minima 1.0.49 and moves itself back to the main network; Stables checks with the Council's access points that yours is on the main network, and pauses every payment with one plain sentence when it is not; anything done on the built-in access point since 13 November exists only on the different network and has to be done again; a new install opens with one welcome and checks three of the 24 recovery words; a card Add holds the total steady and survives switching away; the app speaks of your banking network access point in plain words, in English, French and Spanish; notifications and Activity speak only of your money; every page says only what is true. The Stables card is an experiment awaiting an independent security review.
 
 Install over the existing app; do not uninstall or clear its data. Winiwa and xWiniwa are valueless test tokens.

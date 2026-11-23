@@ -15,7 +15,7 @@ valueless test token as money or as an investment.
 The bot operates on a **100% Local, Private, and Cost-Free** Artificial Intelligence stack:
 1. **Embeddings:** When these Markdown files are updated, `@xenova/transformers` (running locally via Node.js) converts the text into mathematical vectors (`vector_db.json`).
 2. **Retrieval (RAG):** When a user asks a question on Telegram, the bot searches the Vector Database to find the most relevant paragraphs from this repository.
-3. **Generation:** The context is fed into a local **Llama 3.2** model (via Ollama), which drafts a polite, concise reply based *strictly* on the retrieved text.
+3. **Generation:** The context is fed into a language model, which drafts a polite, concise reply based *strictly* on the retrieved text. The model and its provider can change; the retrieval and the strict-grounding rule do not.
 
 ## Transparency & Logging
 To maintain full transparency with the community:
@@ -72,7 +72,7 @@ To correct an AI hallucination or update its knowledge, do **not** change the ri
 There are two primary ways to interact with the Stables knowledge base:
 
 ### Option 1: The Telegram Bot 
-You can interact with the official Stables assistant directly in the Stables community channel by tagging `@StablesAgentBot`. It uses the local Llama 3.2 pipeline (described above) to answer questions securely and privately based on this repository.
+You can interact with the official Stables assistant directly in the Stables community channel by tagging `@StablesAgentBot`. It uses the retrieval pipeline described above to answer questions based on this repository. A question, with a little of the page it was asked on, is sent to the agent's server and from there to a model provider.
 
 ### Option 2: External AI Models (ChatGPT, Claude)
 If you prefer to use your own LLM, we have formatted the entire knowledge base into a single, internet-standard file.
