@@ -81,6 +81,10 @@ Rules:
   personal name, no USDw detail, no address used only in our own tests. A check runs before every publication and allows only addresses
   chosen one by one, each with its source.
 
-Phase 2 (after the founder's sign-off) adds live read-only states (a vault's last seal, the faucet's last claim, a
-venue's open markets) under a `live` key per node, read from our own nodes. Then the official register takes over as
-the source.
+Phase 2 (founder's start and foreman's go, 2026-12-04): live read-only states, read by the visitor's browser from the
+Council's public record (`https://agent.stablescouncil.org/test-dashboard`, the path Onchain Watch uses), on open and
+every 60 s while the tab is visible. Only allow-listed fields are read: the card vault's last seal, payouts sealed and
+requests open (for the vault on the map); the faucet's last claim and claims so far; the xWiniwa vault's counts and
+xWiniwa out; Winiwa and xWiniwa holders. Never a person's address, the record's notes or sources. Figures and times
+only, each with its block and when it was read. If the record does not answer within 8 s, one quiet line says so and
+the map works as before. These states are not kept in this file. Later, the official register takes over as the source.

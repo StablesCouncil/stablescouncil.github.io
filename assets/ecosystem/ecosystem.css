@@ -203,3 +203,12 @@ html.ec-noscroll, html.ec-noscroll body { overflow: hidden; }
 /* the way a person's money goes to their card, drawn on the ground */
 .tk-root .tk-ring-label.ec-path-label { color: var(--ec-path); border-color: var(--ec-path); font-weight: 700; }
 .tk-root .tk-ring-label.ec-box-label { color: var(--ec-cl-tokens); border-color: var(--ec-cl-tokens); }
+
+/* Phase 2: what a part is doing now, read from the Council's public record */
+.ec-now { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--tk-line, rgba(148,163,184,.35)); border-radius: 10px; }
+.ec-now h4 { margin: 0 0 6px; font-size: 14px; }
+.ec-now dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.ec-now dt { color: var(--tk-ink-3); }
+.ec-now dd { margin: 0; }
+.ec-now-src { margin: 8px 0 0 !important; font-size: 13px !important; color: var(--tk-ink-3); }
+.ec-live { color: var(--tk-ink-3); }

@@ -530,6 +530,7 @@ function select(n, fly) {
   else if (n.testOnly) h += '<p class="ec-draft-line ec-test-line">This part exists only for testing, with test tokens that have no value.</p>';
   if (n.testVersion) h += '<p class="ec-draft-line">In test today as ' + esc(n.testVersion.name) + ': turn on "Show test items" to see it in its place.</p>';
   h += '<p class="ec-summary">' + esc(n.summary) + '</p>';
+  h += liveHtml(n);
   h += '<dl>';
   if (n.operator) h += '<dt>Run by</dt><dd>' + esc(n.operator) + '</dd>';
   h += '<dt>Network</dt><dd>' + esc(NETWORK_NAMES[n.network] || n.network) + '</dd>';
@@ -730,6 +731,83 @@ function fail(text, withReload) {
 }
 
 /* ---------- start ---------- */
+/* ---------- Phase 2: live read-only states (founder and foreman, 2026-12-04) ----------
+   Read from the Council's public record, the same path Onchain Watch uses: one GET, no key, never a write.
+   Only the fields below are read; everything else in the answer (people's addresses, notes) is ignored.
+   Figures and times only: nothing here judges whether a part is safe. */
+const LIVE = { url: 'https://agent.stablescouncil.org/test-dashboard', every: 60000, wait: 8000 };
+const EXPLORER_TX = 'https://explorer.minima.global/search?q=';
+function ago(t) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (!Number.isFinite(m)) return '';
+  if (m < 1) return 'just now';
+  if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+  const h = Math.round(m / 60); if (h < 48) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  return Math.round(h / 24) + ' days ago';
+}
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const fmt = (v) => num(v) == null ? null : v.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+const isTx = (x) => typeof x === 'string' && /^0x[0-9A-F]{16,}$/i.test(x);
+function readLive(j) {
+  const out = new Map();
+  if (!j || typeof j !== 'object') return out;
+  const at = (ev) => ev && ev.t && Number.isFinite(new Date(ev.t).getTime()) ? ev : null;
+  const evRow = (label, ev) => ({ label, text: ago(ev.t) + (num(ev.block) != null ? ' · block ' + fmt(ev.block) : ''), tx: isTx(ev.txpowid) ? ev.txpowid : null });
+  const cg = j.card && j.card.current_generation;
+  // the card vault's figures count only when they are for the vault on the map (R2T6)
+  const vault = S.byId.get('card-vault');
+  if (cg && vault && typeof cg.generation === 'string' && vault.name.includes(cg.generation)) {
+    const rows = [];
+    const seal = at(cg.last_seal); if (seal) rows.push(evRow('Last seal', seal));
+    if (num(cg.payouts_sealed) != null) rows.push({ label: 'Payouts sealed', text: fmt(cg.payouts_sealed) });
+    if (num(cg.requests_open) != null) rows.push({ label: 'Requests open', text: fmt(cg.requests_open) });
+    if (rows.length) out.set('card-vault', rows);
+  }
+  const claims = (Array.isArray(j.activity) ? j.activity : []).filter((e) => e && e.type === 'faucet' && at(e)).sort((a, b) => new Date(b.t) - new Date(a.t));
+  const fr = [];
+  if (claims[0]) fr.push(evRow('Last claim', claims[0]));
+  if (j.breakdown && num(j.breakdown.faucet) != null) fr.push({ label: 'Claims so far', text: fmt(j.breakdown.faucet) });
+  if (fr.length) out.set('faucet', fr);
+  const pr = [];
+  if (j.breakdown && num(j.breakdown.mint_xwiniwa) != null) pr.push({ label: 'xWiniwa made', text: fmt(j.breakdown.mint_xwiniwa) + ' times' });
+  if (j.breakdown && num(j.breakdown.burn_xwiniwa) != null) pr.push({ label: 'xWiniwa returned', text: fmt(j.breakdown.burn_xwiniwa) + ' times' });
+  if (num(j.xwiniwa_circulating) != null) pr.push({ label: 'xWiniwa out', text: fmt(j.xwiniwa_circulating) });
+  if (pr.length) out.set('par-vault', pr);
+  if (j.holders && num(j.holders.winiwa) != null) out.set('winiwa', [{ label: 'Holders', text: fmt(j.holders.winiwa) }]);
+  if (j.holders && num(j.holders.xwiniwa) != null) out.set('xwiniwa', [{ label: 'Holders', text: fmt(j.holders.xwiniwa) }]);
+  return out;
+}
+function liveHtml(n) {
+  const rows = S.live && S.live.states.get(n.id);
+  if (!rows) return '';
+  return '<div class="ec-now"><h4>Now</h4><dl>' + rows.map((r) => '<dt>' + esc(r.label) + '</dt><dd>' + esc(r.text)
+    + (r.tx ? ' <a href="' + EXPLORER_TX + esc(r.tx) + '" target="_blank" rel="noopener noreferrer">see it in the explorer</a>' : '') + '</dd>').join('')
+    + '</dl><p class="ec-now-src">From the Council\'s public record' + (S.live.block != null ? ', block ' + fmt(S.live.block) : '') + ', read ' + ago(S.live.readAt) + '.</p></div>';
+}
+function syncLive() {
+  const el = $('ec-live'); if (!el) return;
+  el.hidden = false;
+  el.textContent = S.live ? 'Live states read ' + ago(S.live.readAt) + (S.live.block != null ? ' at block ' + fmt(S.live.block) : '') : S.liveFailed ? 'Live states are not available right now.' : '';
+  el.hidden = !el.textContent;
+}
+async function loadLive() {
+  try {
+    const r = await fetch(LIVE.url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    S.live = { states: readLive(j), block: num(j.block), readAt: new Date().toISOString() };
+    S.liveFailed = false;
+  } catch (e) {
+    if (!S.live) S.liveFailed = true;      // a later failure keeps the last good read, which shows its own time
+  }
+  syncLive();
+  if (S.selected && !$('tk-card').hidden) select(S.selected, false);
+}
+function startLive() {
+  loadLive();
+  setInterval(() => { if (document.visibilityState === 'visible') loadLive(); else syncLive(); }, LIVE.every);
+}
+
 (async function start() {
   try { const t = localStorage.getItem('stables_tokenomics_theme'); if (t === 'light' || t === 'dark') { S.theme = t; root.dataset.tkTheme = t; } } catch (e) {}
   $('tk-theme').textContent = S.theme === 'dark' ? 'Light view' : 'Dark view';
@@ -758,5 +836,6 @@ function fail(text, withReload) {
     fail('This browser could not start the 3D view. Turn on hardware acceleration in the browser settings, or open the page in another browser. Every part is listed below the map without it.', false);
   }
   root.classList.add('is-ready');
-  window.__ecosystem = { S, select, selectEdge, setTheme, syncFilters, setShowTest, setGroup, setFull, viewAll, tapAt, project, home };   // for checks from the console
+  startLive();
+  window.__ecosystem = { loadLive,  S, select, selectEdge, setTheme, syncFilters, setShowTest, setGroup, setFull, viewAll, tapAt, project, home };   // for checks from the console
 })();
