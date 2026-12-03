@@ -1,0 +1,205 @@
+/* Stables ecosystem map. Built on the Tokenomics Map's stylesheet (assets/tokenomics/tokenomics.css,
+   loaded first): the same tokens, controls, stage, pop-up and light and dark views. This file adds
+   only what the ecosystem map has of its own: a colour per category, the status marks, the filters,
+   the two-level pop-up and the list of parts. */
+
+.ec-root {
+    --ec-cat-council: #f1f5f9;
+    --ec-cat-seat-or-role: #c084fc;
+    --ec-cat-contract-script: #2dd4bf;
+    --ec-cat-address: #818cf8;
+    --ec-cat-token: #fb923c;
+    --ec-cat-app: #38bdf8;
+    --ec-cat-bot-or-program: #f472b6;
+    --ec-cat-server-service: #d6d3d1;
+    --ec-cat-outside-network: #94a3b8;
+    --ec-live: #4ade80;
+    --ec-test: #cbd5e1;
+    --ec-upcoming: #9fb0c0;
+    --ec-testonly: #fbbf24;   /* the faucet amber of the app (D108): test items */
+    --ec-cl-people: #c084fc;
+    --ec-cl-money: #fb923c;
+    --ec-cl-apps: #38bdf8;
+    --ec-cl-bay: #2dd4bf;
+    --ec-cl-networks: #94a3b8;
+    --ec-cl-outside: #6b7280;
+    --ec-cl-tokens: #f472b6;
+    --ec-path: #5eead4;
+    --ec-ground-minima: #14324f;
+    --ec-ground-ethereum: #221f4a;
+    --ec-ground-tradfi: #262b33;
+    --ec-area: #3d5f82;
+    --ec-border: #a5b4fc;
+    --ec-line: #5d84a8;
+    --ec-icon-cut: #102b45;
+}
+.ec-root[data-tk-theme="light"] {
+    --ec-cat-council: #334155;
+    --ec-cat-seat-or-role: #7e3fc2;
+    --ec-cat-contract-script: #0f8a7e;
+    --ec-cat-address: #4f52c9;
+    --ec-cat-token: #c2560c;
+    --ec-cat-app: #0b78b0;
+    --ec-cat-bot-or-program: #be2f7d;
+    --ec-cat-server-service: #6b6560;
+    --ec-cat-outside-network: #55697c;
+    --ec-live: #15803d;
+    --ec-test: #475569;
+    --ec-upcoming: #7a8b9c;
+    --ec-testonly: #b45309;
+    --ec-cl-people: #7e3fc2;
+    --ec-cl-money: #c2560c;
+    --ec-cl-apps: #0b78b0;
+    --ec-cl-bay: #0f8a7e;
+    --ec-cl-networks: #55697c;
+    --ec-cl-tokens: #be185d;
+    --ec-cl-outside: #6b7280;
+    --ec-path: #0f8a7e;
+    --ec-ground-minima: #e1ecf7;
+    --ec-ground-ethereum: #e8e5f8;
+    --ec-ground-tradfi: #eceef1;
+    --ec-area: #9bb3ca;
+    --ec-border: #6366f1;
+    --ec-line: #9bb3ca;
+    --ec-icon-cut: #f6f9fc;
+}
+
+.ec-icon { flex: 0 0 auto; width: 18px; height: 18px; }
+
+/* status marks: the same three on the map, in the legend, the filters, the pop-up and the list */
+.ec-status-dot { flex: 0 0 auto; display: inline-block; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; }
+.ec-status-dot--live { border: 3px solid var(--ec-live); }
+.ec-status-dot--test { border: 3px dashed var(--ec-test); }
+.ec-status-dot--upcoming { border: 2px solid var(--ec-upcoming); background: transparent; opacity: 0.9; box-shadow: inset 0 0 0 2px transparent; }
+
+/* test items: the faucet amber, as in the app */
+.ec-test-dot { flex: 0 0 auto; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ec-testonly); }
+.ec-cluster-dot { flex: 0 0 auto; display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.ec-chip--testonly { border-color: var(--ec-testonly); color: var(--tk-ink); }
+.tk-root .ec-card p.ec-test-line { padding-left: 8px; border-left: 3px solid var(--ec-testonly); color: var(--tk-ink); margin-top: 0; }
+.tk-name-label.ec-name-label.ec-test-label { border-color: var(--ec-testonly); }
+.tk-name-label.ec-name-label.ec-cluster-label { font-size: 14px; font-weight: 800; padding: 3px 9px; }
+
+/* the map's own words: the areas, the networks, the rows */
+.tk-root .tk-ring-label.ec-area-label { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--tk-ink); border-color: var(--ec-area); }
+.tk-root .tk-ring-label.ec-ground-label { font-weight: 700; color: var(--tk-ink); background: transparent; border-color: transparent; }
+.tk-root .tk-ring-label.ec-row-label { color: var(--tk-ink-3); background: transparent; border-color: transparent; font-style: italic; }
+
+/* the view bar: the group switches, test items, filters */
+.ec-viewbar .ec-group-row { flex: 1 1 auto; }
+.ec-viewbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.d028-page .tk-root .ec-viewbar .tk-btn:not(.agent-fab) { display: inline-flex; align-items: center; gap: 7px; }
+.d028-page .tk-root .ec-viewbar .tk-btn[aria-pressed="true"]:not(.agent-fab),
+.d028-page .tk-root .ec-viewbar .tk-btn[aria-expanded="true"]:not(.agent-fab) { border-color: var(--tk-accent) !important; }
+.d028-page .tk-root .ec-viewbar button.ec-test-toggle[aria-pressed="true"]:not(.agent-fab) { border-color: var(--ec-testonly) !important; }
+
+/* full screen, by a button only (founder, 2026-12-03): the map panel covers the window */
+.tk-scene-panel.ec-full { position: fixed; inset: 0; z-index: 850; margin: 0 !important; max-width: none !important; width: auto !important; border-radius: 0 !important;
+    display: flex; flex-direction: column; overflow: auto; background: var(--tk-surface); }
+.tk-scene-panel.ec-full .tk-stage { flex: 1 1 auto; height: auto; min-height: 320px; }
+.tk-scene-panel.ec-full .tk-card.ec-card { z-index: 860; }
+html.ec-noscroll, html.ec-noscroll body { overflow: hidden; }
+
+/* ---- filters: the category legend doubles as the filter ---- */
+.ec-filters { display: grid; gap: 8px; margin: 0 0 10px; }
+.ec-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.d028-page .tk-root button.ec-filter:not(.agent-fab) {
+    display: inline-flex; align-items: center; gap: 7px; height: 36px !important; min-height: 36px !important; padding: 0 12px 0 9px !important; margin: 0;
+    border: 1px solid var(--tk-control-line) !important; border-radius: 999px !important; background: var(--tk-control) !important;
+    color: var(--tk-ink) !important; font: 600 13px/1 Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; box-shadow: none !important; white-space: nowrap;
+}
+.d028-page .tk-root button.ec-filter[aria-pressed="false"]:not(.agent-fab) { background: transparent !important; color: var(--tk-ink-3) !important; border-style: dashed !important; }
+.d028-page .tk-root button.ec-filter[aria-pressed="false"]:not(.agent-fab) .ec-icon,
+.d028-page .tk-root button.ec-filter[aria-pressed="false"]:not(.agent-fab) .ec-status-dot { opacity: 0.35; }
+.ec-filters #ec-filter-reset { justify-self: start; }
+.ec-filters .tk-msg { margin: 0 !important; }
+
+/* ---- the stage ---- */
+.tk-root .tk-ring-label.ec-ring-label { padding: 2px 8px; border-radius: 999px; font: 600 13px/1.4 Inter, ui-sans-serif, system-ui, sans-serif; white-space: nowrap; pointer-events: none; color: var(--tk-ink-2); background: var(--tk-card); border: 1px solid var(--tk-hair); position: absolute; left: 0; top: 0; }
+.tk-name-label.ec-name-label { pointer-events: none; font-weight: 600; opacity: 0.94; }
+.tk-name-label.ec-name-label.is-on { border-color: var(--tk-path); font-weight: 800; opacity: 1; }
+.tk-tip strong.ec-tip-name { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+
+/* ---- the pop-up: plain summary first, technical details folded below ---- */
+/* the pop-up is pinned to the screen, not to the map: its size follows the window, so it is always seen whole
+   (founder, 2026-12-03). The script moves it out of the map and lines it up with the map's left edge. */
+.tk-root .tk-card.ec-card {
+    position: fixed; left: 24px; top: calc(var(--secondary-chrome-header-height, 76px) + 12px); z-index: 790;
+    width: min(400px, calc(100vw - 24px));
+    max-height: calc(100vh - var(--secondary-chrome-header-height, 76px) - 24px);
+    max-height: calc(100dvh - var(--secondary-chrome-header-height, 76px) - 24px);
+    overscroll-behavior: contain;
+}
+.ec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ec-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 10px 2px 7px; border-radius: 999px; border: 1px solid var(--tk-control-line); font-size: 13px; font-weight: 700; color: var(--tk-ink); }
+.ec-chip .ec-icon { width: 16px; height: 16px; }
+.ec-line-ico { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--tk-link); }
+.tk-root .ec-card p.ec-summary { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--tk-ink); }
+.tk-root .ec-card p.ec-draft-line { margin: -4px 0 10px; font-size: 13px; color: var(--tk-ink-2); }
+.tk-root .ec-review-line { display: block; margin: 0 0 6px; padding-left: 8px; border-left: 3px solid var(--tk-warn); font-size: 13px; color: var(--tk-ink); font-weight: 600; }
+.ec-card dl { grid-template-columns: minmax(72px, auto) 1fr; }
+.ec-card dd { font-weight: 500 !important; line-height: 1.45; }
+.ec-roles { margin: 0; padding-left: 1.05rem; }
+.ec-roles li { margin: 0 0 2px; }
+.d028-page .tk-root button.ec-link-btn:not(.agent-fab) { grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 1.4fr); min-height: 44px !important; padding: 4px !important; }
+.ec-link-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec-link-kind { font-size: 13px; color: var(--tk-ink-2); line-height: 1.3; }
+.ec-links { max-height: 200px; }
+.ec-edge-ends { display: grid; gap: 0; margin: 0 0 8px; border-top: 1px solid var(--tk-hair); }
+
+.ec-tech { margin: 4px 0 0; border-top: 1px solid var(--tk-hair); padding-top: 4px; }
+.ec-tech > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--tk-ink); list-style: none; }
+.ec-tech > summary::-webkit-details-marker { display: none; }
+.ec-tech > summary::before { content: "+"; display: inline-flex; justify-content: center; width: 22px; margin-right: 6px; font-size: 18px; color: var(--tk-accent); }
+.ec-tech[open] > summary::before { content: "\2212"; }
+.ec-tech-body { padding: 2px 0 4px; }
+.ec-addr { margin: 0 0 12px; }
+.ec-addr-label { display: block; font-size: 13px; color: var(--tk-ink-3); margin-bottom: 2px; }
+.ec-addr code, .ec-card dd code { display: block; font: 500 13px/1.5 'JetBrains Mono', ui-monospace, monospace; word-break: break-all; color: var(--tk-ink); user-select: all; }
+.ec-addr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.d028-page .tk-root .ec-addr-actions .tk-btn:not(.agent-fab) { height: 36px !important; min-height: 36px !important; font-size: 13px; padding: 0 10px !important; }
+.ec-code-link { color: var(--tk-accent); font-weight: 600; word-break: break-all; }
+.tk-root .ec-card p.ec-none { font-size: 13px; color: var(--tk-ink-2); margin: 0; }
+
+/* ---- the list of every part ---- */
+.ec-list-panel h3:first-child { margin-top: 0.4rem; }
+.ec-part-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 14px; }
+.d028-page .tk-root button.ec-part:not(.agent-fab) {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 0 10px; align-items: center; width: 100%;
+    height: auto !important; min-height: 52px !important; padding: 6px 6px !important; margin: 0;
+    border: 0 !important; border-bottom: 1px solid var(--tk-hair) !important; border-radius: 0 !important; background: transparent !important;
+    color: var(--tk-ink) !important; font: 500 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: pointer; box-shadow: none !important;
+}
+.d028-page .tk-root button.ec-part:not(.agent-fab):hover, .d028-page .tk-root button.ec-part.is-on:not(.agent-fab) { background: var(--tk-track) !important; }
+.d028-page .tk-root button.ec-part.is-off:not(.agent-fab) { opacity: 0.45; }
+.ec-part .ec-icon { grid-row: 1 / span 2; }
+.ec-part-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec-part-cat { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--tk-ink-2); }
+.ec-part .ec-chip { grid-column: 3; grid-row: 1 / span 2; font-size: 13px; font-weight: 600; }
+
+.ec-legend { gap: 8px 18px; }
+
+@media (max-width: 700px) {
+    .ec-filter-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .d028-page .tk-root button.ec-filter:not(.agent-fab) { flex: 0 0 auto; white-space: nowrap; }
+    .tk-name-label.ec-name-label.ec-cluster-label { font-size: 13px; padding: 2px 7px; }
+    /* a phone pinches to zoom: only the full screen button stays, and the overview replaces the group menu */
+    .d028-page .tk-root #tk-zoom-in:not(.agent-fab), .d028-page .tk-root #tk-zoom-out:not(.agent-fab), .tk-root #tk-focus { display: none !important; }
+    .tk-root .tk-card.ec-card { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 60vh; max-height: 60dvh; }
+    .ec-part-list { grid-template-columns: minmax(0, 1fr); }
+    .ec-part .ec-chip { padding: 2px 8px 2px 6px; }
+}
+
+/* the hint sits at the top of the map, out of the way of the area names along the front edge */
+#tk-root .tk-hint { top: 10px; bottom: auto; max-width: calc(100% - 90px); }
+
+/* the merchant wallet is the focal point of the map */
+.tk-name-label.ec-name-label.ec-focal-label { font-size: 15px; font-weight: 800; padding: 4px 11px; border: 2px solid var(--tk-link); color: var(--tk-ink); }
+/* what is not part of Stables: Ethereum, TradFi and the ETH ramp */
+.tk-name-label.ec-name-label.ec-outside-label { border-style: dashed; }
+.tk-root .tk-ring-label.ec-ground-label--outside { color: var(--tk-ink-3); font-style: italic; }
+.ec-chip--outside { border-style: dashed; color: var(--tk-ink-3); }
+
+/* the way a person's money goes to their card, drawn on the ground */
+.tk-root .tk-ring-label.ec-path-label { color: var(--ec-path); border-color: var(--ec-path); font-weight: 700; }
+.tk-root .tk-ring-label.ec-box-label { color: var(--ec-cl-tokens); border-color: var(--ec-cl-tokens); }

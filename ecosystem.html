@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stables ecosystem map · Stables</title>
+    <link rel="icon" type="image/png" href="/dapp/stables_icon.png?v=20260426">
+    <link rel="shortcut icon" type="image/png" href="/dapp/stables_icon.png?v=20260426">
+    <link rel="apple-touch-icon" href="/dapp/stables_icon.png?v=20260426">
+    <meta name="description" content="How Stables works, from the merchant's wallet out: who pays it, what holds the money, who runs each part, and how it reaches Ethereum and bank money, which are not part of Stables. By the Stables Council.">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <link rel="stylesheet" href="stables.css">
+    <link rel="stylesheet" href="assets/site-chrome.css">
+    <link rel="stylesheet" href="assets/devtools-pages.css">
+    <link rel="stylesheet" href="assets/stables-visual-authority.css">
+  <link rel="stylesheet" href="/assets/secondary-page-chrome.css">
+    <link rel="stylesheet" href="assets/tokenomics/tokenomics.css">
+    <link rel="stylesheet" href="assets/ecosystem/ecosystem.css">
+<!-- Stables social card -->
+  <link rel="canonical" href="https://stablescouncil.org/ecosystem.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Stables">
+  <meta property="og:url" content="https://stablescouncil.org/ecosystem.html">
+  <meta property="og:title" content="Stables ecosystem map · Stables">
+  <meta property="og:description" content="How Stables works, from the merchant's wallet out: who pays it, what holds the money, who runs each part, and how it reaches Ethereum and bank money, which are not part of Stables. By the Stables Council.">
+  <meta property="og:image" content="https://stablescouncil.org/brand/assets/stables-social-card-v1.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1774">
+  <meta property="og:image:height" content="887">
+  <meta property="og:image:alt" content="Stables logo and wordmark, Be your bank, on a dark petrol background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stables ecosystem map · Stables">
+  <meta name="twitter:description" content="How Stables works, from the merchant's wallet out: who pays it, what holds the money, who runs each part, and how it reaches Ethereum and bank money, which are not part of Stables. By the Stables Council.">
+  <meta name="twitter:image" content="https://stablescouncil.org/brand/assets/stables-social-card-v1.png">
+  <meta name="twitter:image:alt" content="Stables logo and wordmark, Be your bank, on a dark petrol background">
+<!-- /Stables social card -->
+</head>
+<body class="d028-page north-star-website-page site-chrome-body links-page-body has-site-rail deck-chrome-page secondary-chrome-page">
+    <header class="secondary-chrome-header" role="banner">
+  <div class="secondary-chrome-header__inner secondary-chrome-frame">
+    <a class="secondary-chrome-brand" href="/" aria-label="Stables homepage">
+      <img src="/brand/assets/logo-symbol.png" width="44" height="44" alt="">
+      <span>
+        <span class="secondary-chrome-brand__name">STABLES</span>
+        <span class="secondary-chrome-brand__role">Be your bank</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+    <aside class="site-chrome-side-rail" aria-label="Quick navigation">
+        <div class="site-chrome-side-rail__stack">
+            <div class="lang-switcher">
+                <button type="button" class="globe-btn" onclick="toggleLangMenu()" aria-label="Site navigation">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </button>
+                <div id="langMenu" class="lang-menu" role="menu">
+                    <a href="/" role="menuitem">Full presentation</a>
+                    <a href="/tokenomics.html" role="menuitem">Tokenomics map</a>
+                    <a href="/ecosystem.html" role="menuitem">Ecosystem map</a>
+                    <a href="/onchain-watch.html" role="menuitem">Onchain watch</a>
+                    <a href="/links.html" role="menuitem">All links</a>
+                </div>
+            </div>
+            <div class="share-switcher">
+                <button type="button" class="share-btn" onclick="toggleShareMenu()" aria-label="Share">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </button>
+                <div id="shareMenu" class="share-menu">
+                    <button type="button" onclick="shareToTwitter()">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                        X
+                    </button>
+                    <button type="button" onclick="shareToFacebook()">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                        </svg>
+                        Facebook
+                    </button>
+                    <button type="button" onclick="shareToLinkedIn()">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                        </svg>
+                        LinkedIn
+                    </button>
+                    <button type="button" onclick="shareToWhatsApp()">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                        </svg>
+                        WhatsApp
+                    </button>
+                    <button type="button" onclick="shareToTelegram()">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                        </svg>
+                        Telegram
+                    </button>
+                    <button type="button" onclick="copyLink()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+        <nav class="site-chrome-side-rail__dots" id="navDotsRail" aria-label="Page sections" aria-hidden="true"></nav>
+    </aside>
+
+    <main class="site-chrome-main site-chrome-main--document" id="main-content">
+        <div class="container devtools-sub-inner">
+            <div class="title-block">
+                <h1>Stables ecosystem map</h1>
+            </div>
+
+            <div class="tk-root ec-root" id="tk-root" data-tk-theme="dark">
+                <p class="tk-lede">How Stables works, starting from the merchant. The merchant wallet is at the front, with the shoppers and savers who pay it. Behind it sit the money, who runs each part and the Council. To the right are trading, the Bridge to Ethereum and the ramps to bank money; Ethereum and bank money are not part of Stables. Tap a part to read about it and light up what it works with.</p>
+
+                <div class="devtools-panel tk-panel tk-scene-panel">
+                    <div class="tk-toolbar">
+                        <form class="tk-search" id="tk-search" role="search">
+                            <input class="tk-input ec-search-input" id="tk-search-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Find a part, for example vault or faucet" aria-label="Find a part">
+                            <button type="submit" class="tk-btn tk-btn--primary">Find</button>
+                        </form>
+                        <button type="button" class="tk-btn" id="tk-reset">Whole map</button>
+                        <button type="button" class="tk-btn" id="tk-theme">Light view</button>
+                    </div>
+                    <div class="ec-viewbar">
+                        <div class="ec-filter-row ec-group-row" role="group" aria-label="Show or hide a group of parts" id="ec-group-switches"></div>
+                        <button type="button" class="tk-btn ec-test-toggle" id="ec-test-toggle" aria-pressed="false"><i class="ec-test-dot" aria-hidden="true"></i>Show test items</button>
+                        <button type="button" class="tk-btn" id="ec-filters-toggle" aria-expanded="false" aria-controls="ec-filters">Filters</button>
+                    </div>
+                    <p class="tk-msg" id="tk-search-msg" role="status" hidden></p>
+                    <div class="tk-meta">
+                        <button type="button" class="tk-mark-btn" id="tk-sim-mark" aria-controls="tk-sim-note" hidden><i aria-hidden="true">!</i>Draft, being confirmed</button>
+                        <span><strong id="ec-count">Loading the map</strong></span>
+                        <span>Updated <strong id="tk-updated">…</strong></span>
+                        <div class="tk-note" id="tk-sim-note" role="dialog" aria-label="About this draft" hidden>
+                            <p>This map is a draft. Each part was written from the Council's own records and is being confirmed by the people who run it. Where a detail is not confirmed yet, it is left out. Check an address in the explorer before you rely on it: the link is in each part's technical details.</p>
+                        </div>
+                    </div>
+
+                    <div class="ec-filters" id="ec-filters" hidden>
+                        <div class="ec-filter-row" role="group" aria-label="Show or hide a kind of part" id="ec-cat-filters"></div>
+                        <div class="ec-filter-row" role="group" aria-label="Show or hide a status" id="ec-status-filters"></div>
+                        <p class="tk-msg" id="ec-filter-msg" role="status" hidden></p>
+                        <button type="button" class="tk-btn" id="ec-filter-reset" hidden>Show everything</button>
+                    </div>
+
+                    <div class="tk-stage" id="tk-stage">
+                        <div class="tk-ring-labels" id="tk-ring-labels"></div>
+                        <div class="tk-ring-labels" id="tk-name-labels"></div>
+                        <div class="tk-overlay"><div class="tk-select-mark" id="tk-mark" hidden></div></div>
+                        <div class="tk-tip" id="tk-tip" hidden></div>
+                        <div class="tk-zoom">
+                            <button type="button" class="tk-btn" id="tk-zoom-in" aria-label="Zoom in">+</button>
+                            <button type="button" class="tk-btn" id="tk-zoom-out" aria-label="Zoom out">&minus;</button>
+                            <button type="button" class="tk-btn ec-full-btn" id="ec-full" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                        </div>
+                        <p class="tk-hint" id="tk-hint">Drag to move the map · scroll or pinch to zoom · tap a part or a line · double tap to see it all</p>
+
+                        <div class="tk-card ec-card" id="tk-card" role="dialog" aria-labelledby="tk-card-title" hidden>
+                            <div class="tk-card-head">
+                                <h3 id="tk-card-title">Part</h3>
+                                <button type="button" class="tk-btn tk-card-close" id="tk-card-close" aria-label="Close">&times;</button>
+                            </div>
+                            <div id="tk-card-body"></div>
+                        </div>
+
+                        <div class="tk-problem" id="tk-problem" role="alert" hidden>
+                            <p id="tk-problem-text"></p>
+                            <button type="button" class="tk-btn tk-btn--primary" id="tk-problem-reload" hidden>Reload the page</button>
+                        </div>
+                    </div>
+
+                    <div class="tk-legend ec-legend" aria-label="How to read the map">
+                        <span><i class="ec-status-dot ec-status-dot--live" aria-hidden="true"></i>Full ring: live on mainnet</span>
+                        <span><i class="ec-status-dot ec-status-dot--test" aria-hidden="true"></i>Broken ring: in test</span>
+                        <span><i class="ec-status-dot ec-status-dot--upcoming" aria-hidden="true"></i>Outline only: upcoming</span>
+                        <span><i class="ec-test-dot" aria-hidden="true"></i>Amber: what is in test today, shown with &ldquo;Show test items&rdquo;</span>
+                        <span><i class="tk-line" aria-hidden="true"></i>A link between two parts</span>
+                    </div>
+                </div>
+
+                <div class="devtools-panel tk-panel ec-list-panel">
+                    <h2>Every part, group by group</h2>
+                    <div id="ec-list"></div>
+                </div>
+
+                <div class="devtools-panel tk-panel tk-how">
+                    <h2>How to read this map</h2>
+                    <ul>
+                        <li>The merchant wallet is the heart of the map: a shop gets paid in seconds when a customer holds their phone to the shop's. Its links are lit when the map opens. The shoppers and savers who pay it sit beside it.</li>
+                        <li>From the front to the back: who uses Stables, what runs, who runs each part, who decides, and on the horizon the networks it all runs on. A seat sits right above what it acts on: the approvers and guardians above the card vault, the Bridge approvers and guardians above the Bridge.</li>
+                        <li>From left to right: help and tools, Stables, trading on Minima Bay, the Bridge on the border with Ethereum, and the ramps to bank money on the border with traditional finance (TradFi).</li>
+                        <li>Ethereum, TradFi and the ETH on/off ramp are not part of Stables: their names are drawn in grey, with a dashed outline. Today the way from a bank account to Minima goes through ETH and the Bridge. A direct on/off ramp, drawn as upcoming, will connect the coins of Stables to bank money without going through ETH.</li>
+                        <li>The Council decides who runs each part, for how long and on what terms. It holds the mandate, never the keys.</li>
+                        <li>Point at or tap a part: the parts it works with light up, and its card lists them. Drag to move the map.</li>
+                        <li>The group buttons above the map show or hide a group of parts in place: nothing moves.</li>
+                        <li>Each kind of part has its own shape and colour. "Filters" shows or hides a kind or a status.</li>
+                        <li>A full ring around a part means it is live on the Minima main network. A broken ring means it is in test. A part drawn as an outline only is upcoming: production will need it.</li>
+                        <li>The map shows each part as it will be once finished. "Show test items" puts in its place the version in test today, with test tokens of no value, and adds the parts that exist only for testing. All of them are drawn in amber.</li>
+                        <li>Tap a part for what it does and who runs it. Its technical details hold its addresses, with a link to the explorer, and its code.</li>
+                        <li>Tap a line to see what links the two parts.</li>
+                        <li>Seats and operators are named by their role. Today the development team operates every role, and the Council hands each one over step by step.</li>
+                        <li>The map reads the Council's records. It moves nothing and holds nothing.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="secondary-chrome-footer" role="contentinfo">
+  <div class="secondary-chrome-footer__inner secondary-chrome-frame">
+    <p><a class="secondary-chrome-footer__signature" href="/">Stables | Be your Bank</a></p>
+    <nav class="secondary-chrome-footer__links" aria-label="Supporting links">
+      <a href="/links.html">All links</a>
+      <a href="https://x.com/StablesCouncil" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://t.me/stablescommunity" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a class="secondary-chrome-minima" href="https://minima.global" target="_blank" rel="noopener noreferrer">Built on MINIMA</a>
+    </nav>
+  </div>
+</footer>
+
+    <script src="assets/site-rail-controls.js" defer></script>
+    <script src="assets/site-rail.js" defer></script>
+    <script type="module" src="assets/ecosystem/ecosystem.js"></script>
+
+    <script src="assets/stables-agent-widget.js"></script>
+</body>
+
+</html>

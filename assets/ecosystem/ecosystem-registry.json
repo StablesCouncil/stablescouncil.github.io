@@ -1,0 +1,1955 @@
+{
+  "generatedAt": "2026-12-04T12:00:00Z",
+  "source": "draft",
+  "categories": [
+    {
+      "id": "council",
+      "label": "Council",
+      "shape": "dodecahedron (pentagon in the legend)"
+    },
+    {
+      "id": "seat-or-role",
+      "label": "Seat or role",
+      "shape": "pyramid (triangle)"
+    },
+    {
+      "id": "contract-script",
+      "label": "Contract script",
+      "shape": "cube (square)"
+    },
+    {
+      "id": "address",
+      "label": "Address",
+      "shape": "diamond"
+    },
+    {
+      "id": "token",
+      "label": "Token",
+      "shape": "coin"
+    },
+    {
+      "id": "app",
+      "label": "App",
+      "shape": "rounded bar, like a phone"
+    },
+    {
+      "id": "bot-or-program",
+      "label": "Bot or program",
+      "shape": "hexagon"
+    },
+    {
+      "id": "server-service",
+      "label": "Server service",
+      "shape": "cylinder"
+    },
+    {
+      "id": "outside-network",
+      "label": "Network",
+      "shape": "ring"
+    }
+  ],
+  "layers": [
+    {
+      "ring": 0,
+      "label": "Council",
+      "description": "The community that holds the mandate: it decides who operates each role, for how long and on what terms."
+    },
+    {
+      "ring": 1,
+      "label": "Operators",
+      "description": "The seats and roles that check, sign and run the parts. Today the development team operates every one of them, and each is handed over step by step."
+    },
+    {
+      "ring": 2,
+      "label": "Contracts and tokens",
+      "description": "The scripts on chain that hold and move the money, and the tokens they hold. A script follows its own rules: nobody can change what it does."
+    },
+    {
+      "ring": 3,
+      "label": "Apps, venues and programs",
+      "description": "What people use, and the programs and services around them."
+    },
+    {
+      "ring": 4,
+      "label": "Networks",
+      "description": "The networks every part runs on."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "council",
+      "name": "Stables Council",
+      "short": "Council",
+      "category": "council",
+      "layer": 0,
+      "group": "council",
+      "status": "live",
+      "network": "offchain",
+      "summary": "The community that holds the Stables card, Minima Bay and the Bridge as one structure. It decides who operates each role, for how long and on what terms, and it votes the fees. It holds the mandate, never the keys.",
+      "operator": "The Stables community",
+      "roles": [
+        "Chooses who operates each seat and role",
+        "Votes terms, fees and bidding for each role",
+        "Decides the markets, matchers and fees of Minima Bay and the Bridge"
+      ],
+      "technical": {
+        "notes": "Terms are two years and staggered, so only part of the seats come up at each vote. Pay for a role rises with its measured quality."
+      },
+      "code": {
+        "none": "The Council is people, not code. Its page: stablescouncil.org/council_governance.html"
+      },
+      "cluster": "council",
+      "place": {
+        "x": -40,
+        "z": -68
+      }
+    },
+    {
+      "id": "dev-team",
+      "name": "Development team",
+      "short": "Development team",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "stables",
+      "order": 0,
+      "status": "live",
+      "network": "offchain",
+      "summary": "Builds Stables and, today, operates every role on this map. The Council hands each role over to other operators step by step.",
+      "operator": "The Stables development team",
+      "roles": [
+        "Builds and maintains the app, the scripts and the programs",
+        "Operates every seat today, until the Council awards it to others"
+      ],
+      "technical": {},
+      "code": {
+        "url": "https://github.com/StablesCouncil"
+      },
+      "cluster": "people",
+      "place": {
+        "x": -12,
+        "z": -68
+      }
+    },
+    {
+      "id": "approvers",
+      "name": "Approver seats (11)",
+      "short": "Approvers",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "stables",
+      "order": 1,
+      "status": "test",
+      "network": "minima",
+      "summary": "Eleven seats that approve or refuse each request to move card money back to Savings. Seven of the eleven must sign each decision, called a seal, and they sign one at least every 6 hours. They cannot pay before the wait, lift a freeze or choose the guardians.",
+      "operator": "The development team operates every approver seat today",
+      "roles": [
+        "Approve or refuse each request to move card money",
+        "Sign a seal at least every 6 hours"
+      ],
+      "technical": {
+        "signatures": "7 of 11 sign each seal",
+        "notes": "Backup approvers set when the vault was made can take over after 6 guardians announce a handover and a public wait of 7 days."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-card-evidence/tree/main/programs/approvers"
+      },
+      "cluster": "people",
+      "place": {
+        "x": -60,
+        "z": 6
+      }
+    },
+    {
+      "id": "guardians",
+      "name": "Guardian seats (9)",
+      "short": "Guardians",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "stables",
+      "order": 2,
+      "status": "test",
+      "network": "minima",
+      "summary": "Nine seats that check every request and every approval again. One guardian can stop a payout, three can freeze the vault, five can lift a freeze or overrule a refusal, and six can start a handover from silent approvers. Guardians cannot pay anyone. Today every guardian seat holds a lab key, and the tokens it guards have no value.",
+      "operator": "Every seat holds a lab key of the development team today",
+      "roles": [
+        "Stop a payout (1 of 9)",
+        "Freeze the vault (3 of 9)",
+        "Lift a freeze or overrule a refusal (5 of 9)",
+        "Start a handover from silent approvers (6 of 9)"
+      ],
+      "technical": {
+        "signatures": "1 stops, 3 freeze, 5 release or overrule, 6 hand over (of 9 seats)",
+        "notes": "A seat opens again after 60 days without a check-in. Guardian programs read the vault every 5 minutes; today a person posts each stop or release."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-card-evidence/tree/main/programs/guardian"
+      },
+      "cluster": "people",
+      "place": {
+        "x": -38,
+        "z": 6
+      }
+    },
+    {
+      "id": "matchers",
+      "name": "Matchers of The Rapids",
+      "short": "Matchers",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "bay",
+      "order": 1,
+      "status": "test",
+      "network": "offchain",
+      "summary": "The role that matches the orders on The Rapids. The Council decides who matches, the bond they put up and their fee.",
+      "operator": "The development team operates it today",
+      "roles": [
+        "Match buy and sell orders on The Rapids"
+      ],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "cluster": "people",
+      "place": {
+        "x": 22,
+        "z": -51
+      }
+    },
+    {
+      "id": "bridge-validators",
+      "name": "Bridge approvers (7)",
+      "short": "Bridge approvers",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "bay",
+      "order": 2,
+      "status": "test",
+      "network": "offchain",
+      "summary": "Seven approvers confirm each crossing of the Bridge between Ethereum and Minima; 5 of the 7 must sign. The Council decides who holds these seats, their bond and the fee each way. For this test one team holds every key; before real value the keys move to at least four separate holders.",
+      "operator": "One team holds every key for this test",
+      "roles": [
+        "Confirm ETH locked on Ethereum before ETHx is made on Minima, and the way back"
+      ],
+      "technical": {
+        "signatures": "5 of 7 sign any crossing. For this test one team holds every key; before real value the keys move to at least four separate holders.",
+        "notes": "Two backup sets of 7 on Ethereum.",
+        "links": [
+          {
+            "label": "Who holds the keys",
+            "url": "https://github.com/minima-bay/the-bridge/blob/main/deployments/sepolia-test/README.md#who-holds-the-keys"
+          }
+        ]
+      },
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "cluster": "people",
+      "place": {
+        "x": 52,
+        "z": -51
+      }
+    },
+    {
+      "id": "card-vault",
+      "name": "Card vault (R2T6)",
+      "short": "Card vault",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "stables",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "summary": "The script that holds the money behind every Stables card. It has no key. It pays only an approved request after its wait, a request left unanswered for 3 days, or a refusal overruled by 5 guardians, and only to the address the card's own key signed. Today it holds test tokens, with no value.",
+      "operator": "Nobody: the script follows its own rules. Approvers and guardians check it",
+      "roles": [
+        "Holds the money behind the cards",
+        "Pays back to Savings after the wait"
+      ],
+      "technical": {
+        "addresses": [
+          {
+            "address": "0xABE3A0418FE472C2A96325B1939A9FAB74A927873B26A5CC5F389EFB68656429",
+            "label": "Vault address"
+          }
+        ],
+        "signatures": "7 of 11 approvers per seal; guardians 1, 3, 5 and 6 of 9 as above",
+        "contract": "Card vault, generation R2T6",
+        "notes": "A payout waits 288 blocks after its seal (at least 3 hours, usually about 4). Limits: 2,500 a day in each of a token's 8 record shards, 2,500 per request, 125 for payouts under the 3-day rule."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-card-evidence"
+      },
+      "cluster": "money",
+      "testOnly": true,
+      "place": {
+        "x": -49,
+        "z": 20
+      },
+      "testOf": "card-vault-next"
+    },
+    {
+      "id": "card-vault-next",
+      "name": "Next card vault (R2T7)",
+      "short": "Next card vault",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "stables",
+      "order": 2,
+      "status": "upcoming",
+      "network": "minima",
+      "summary": "The card vault for real money: it will hold the money behind every Stables card, with several keys per seat, one on each machine, where a seat counts once however many of its machines sign.",
+      "operator": "Nobody, like the card vault",
+      "roles": [
+        "Will hold the money behind the cards"
+      ],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "cluster": "money",
+      "place": {
+        "x": -49,
+        "z": 20
+      }
+    },
+    {
+      "id": "faucet",
+      "name": "Winiwa faucet",
+      "short": "Faucet",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "stables",
+      "order": 3,
+      "status": "live",
+      "network": "minima",
+      "summary": "A script anyone can claim test Winiwa from, with no fee and no operator: each claim pays 1,000 Winiwa. The whole supply of 1,000,000,000 Winiwa sat in it from the start, so there is no issuer and no refill. A wallet with no Minima can claim. Test tokens, no value.",
+      "operator": "Nobody: the script follows its own rules",
+      "roles": [
+        "Pays 1,000 Winiwa per claim"
+      ],
+      "technical": {
+        "addresses": [
+          {
+            "address": "0x5E08C5DCD965B9460C4734DC6113AE747C98DFEC31B13FEADF5805D464F49930",
+            "label": "Faucet address"
+          }
+        ],
+        "contract": "Winiwa faucet, version 1",
+        "notes": "The app waits 72 blocks between two claims from one wallet."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "money",
+      "testOnly": true,
+      "place": {
+        "x": -58,
+        "z": -24
+      }
+    },
+    {
+      "id": "par-vault",
+      "name": "xWiniwa vault",
+      "short": "xWiniwa vault",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "stables",
+      "order": 4,
+      "status": "live",
+      "network": "minima",
+      "summary": "A script with no key: put in 1 Winiwa and get 1 xWiniwa, or give back 1 xWiniwa and get 1 Winiwa. The second version has four lanes, so a mint and a burn can happen in the same block. Test tokens, no value.",
+      "operator": "Nobody: the script follows its own rules",
+      "roles": [
+        "Makes xWiniwa 1 for 1 against Winiwa",
+        "Takes xWiniwa back 1 for 1"
+      ],
+      "technical": {
+        "addresses": [
+          {
+            "address": "0x0C402031CE74B8C4F65CDC19F9E12AC00526091920C76E72AC90FAD7C57D5606",
+            "label": "Version 2, four lanes"
+          },
+          {
+            "address": "0xF4B1826C2AC2F94C5C1DEB99E1DA560DAD98471B3C5BAF58E4B6FB1083EDFF3C",
+            "label": "Version 1"
+          }
+        ],
+        "contract": "xWiniwa vault, 1 for 1",
+        "notes": "Each lane of version 2 started with 1,000,000 xWiniwa."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "money",
+      "testOnly": true,
+      "place": {
+        "x": -42,
+        "z": -24
+      }
+    },
+    {
+      "id": "book-anchor",
+      "name": "Book anchor",
+      "short": "Book anchor",
+      "category": "address",
+      "layer": 2,
+      "group": "stables",
+      "order": 5,
+      "status": "live",
+      "network": "minima",
+      "summary": "Two addresses where snapshots of the order book, the faucet and the vaults are posted, so a new phone can see them with no server. Whoever posts can only hold a snapshot back, never change one.",
+      "operator": "Any publisher can post; the development team does today",
+      "roles": [
+        "Lets a new phone find the order book, the faucet and the vaults without a server"
+      ],
+      "technical": {
+        "addresses": [
+          {
+            "address": "0xEE2092615F1B217394B51D9F3226667DDA9FE98A4324654391A866EF942F5A33",
+            "label": "Head"
+          },
+          {
+            "address": "0xB7B8313D31E6B56ADD1DBA1A74A0C0E33956EDE4A8A71609816381551E31387A",
+            "label": "Page"
+          }
+        ]
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "money",
+      "testOnly": true,
+      "place": {
+        "x": -50,
+        "z": -40
+      }
+    },
+    {
+      "id": "winiwa",
+      "name": "Winiwa",
+      "short": "Winiwa",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 6,
+      "status": "live",
+      "network": "minima",
+      "summary": "The test token that stands in for Minima while Stables is tested, so nobody risks real money. Test token, no value. Supply: 1,000,000,000.",
+      "operator": "Nobody: its whole supply started in the faucet",
+      "roles": [
+        "Test money for every part in test"
+      ],
+      "technical": {
+        "tokenId": "0xD4F5DD3546F25D327CBF2B6867E193CE5DB6491AC9C65BBDCECACA1A6688063F",
+        "notes": "8 decimals."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "tokens",
+      "testOnly": true,
+      "place": {
+        "x": -24,
+        "z": -2
+      },
+      "testOf": "minima-coin"
+    },
+    {
+      "id": "xwiniwa",
+      "name": "xWiniwa",
+      "short": "xWiniwa",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 7,
+      "status": "live",
+      "network": "minima",
+      "summary": "The test share of the system, made 1 for 1 against Winiwa in the xWiniwa vault. Test token, no value. Supply: 1,000,000,000.",
+      "operator": "Nobody: the xWiniwa vault makes and takes it back",
+      "roles": [
+        "Test share, 1 for 1 with Winiwa"
+      ],
+      "technical": {
+        "tokenId": "0xEFA53EFF58616DDBDF0B6D6DBB4E18F041C4509FB3DB3B7E5482B99ABC72F127"
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "tokens",
+      "testOnly": true,
+      "place": {
+        "x": -4,
+        "z": -2
+      },
+      "testOf": "xminima"
+    },
+    {
+      "id": "usdw",
+      "name": "USDw (test)",
+      "short": "USDw",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 8,
+      "status": "test",
+      "network": "minima",
+      "summary": "The test version of USDs, minted with Winiwa.",
+      "roles": [],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "cluster": "money",
+      "testOnly": true,
+      "place": {
+        "x": -62,
+        "z": -24
+      },
+      "testOf": "usds"
+    },
+    {
+      "id": "the-pool",
+      "name": "The Pool",
+      "short": "The Pool",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "bay",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "summary": "The Pool is Minima Bay's order book, run entirely on the Minima network. Buy and sell orders wait there until someone takes them, and each trade settles directly between the two people, with no one holding their money in between. Today it trades test tokens only.",
+      "operator": "Nobody: the script follows its own rules",
+      "roles": [
+        "Holds and settles buy and sell orders on chain"
+      ],
+      "technical": {
+        "notes": "The Council decides its markets, the price step and the smallest order. A Council decision on a market only applies to what comes after it."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "bay",
+      "place": {
+        "x": 36,
+        "z": -22
+      }
+    },
+    {
+      "id": "bridge",
+      "name": "The Bridge (test on Sepolia)",
+      "short": "Bridge (test)",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "bay",
+      "order": 2,
+      "status": "test",
+      "network": "sepolia",
+      "summary": "Brings ETH from Ethereum to Minima as ETHx, and takes it back. It is in test between Sepolia, Ethereum's test network, and the Minima main network, with test assets that have no value. Every payout waits about a day, so the guardians can act.",
+      "operator": "7 Bridge approvers confirm each crossing; 7 Bridge guardians watch every payout",
+      "roles": [
+        "Locks ETH on Ethereum and makes ETHx on Minima",
+        "Takes ETHx back and releases the ETH"
+      ],
+      "technical": {
+        "addresses": [
+          {
+            "address": "0xbffbf45745bd6FF6C8D2cCcc01f7fA4f6ECC6Be5",
+            "label": "Guarded vault (Sepolia)",
+            "network": "sepolia"
+          },
+          {
+            "address": "0x0EA8CdF654A07d9EbFf2Ce4b02ee497883187b13",
+            "label": "Approvers' verifier (Sepolia)",
+            "network": "sepolia"
+          },
+          {
+            "address": "0x8ABAF3c075A03D0E506B62A10372Ea6B0f96cE91",
+            "label": "Backup verifier 1 (Sepolia)",
+            "network": "sepolia"
+          },
+          {
+            "address": "0xA33A62D4E74d7f57Ef2D8CaAA8377dc0bC87a662",
+            "label": "Backup verifier 2 (Sepolia)",
+            "network": "sepolia"
+          },
+          {
+            "address": "0x0D9C31B3BAFD6112B71EC3F09D24BEBF0F24D760733B0E9843562AAEE43F08EF",
+            "label": "Guarded reserve (Minima)",
+            "network": "minima"
+          }
+        ],
+        "signatures": "5 of 7 approvers sign any crossing. For this test one team holds every key; before real value the keys move to at least four separate holders.",
+        "contract": "Guarded vault on Sepolia (chain id 11155111), deployed at block 12,210,853, with no owner and no upgrade path. On Minima: generation BRIDGE-G1, genesis at block 2,438,406",
+        "notes": "Every payout waits about a day. Smallest send-out: 0.001 ETHx. No fee on this test vault.",
+        "links": [
+          {
+            "label": "The public record of this test",
+            "url": "https://github.com/minima-bay/the-bridge/blob/main/deployments/sepolia-test/README.md"
+          },
+          {
+            "label": "Who holds the keys",
+            "url": "https://github.com/minima-bay/the-bridge/blob/main/deployments/sepolia-test/README.md#who-holds-the-keys"
+          }
+        ]
+      },
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "cluster": "bay",
+      "place": {
+        "x": 60,
+        "z": -22
+      },
+      "testOf": "bridge-mainnet",
+      "testOnly": true
+    },
+    {
+      "id": "ethx",
+      "name": "ETHx (test)",
+      "short": "ETHx",
+      "category": "token",
+      "layer": 2,
+      "group": "bay",
+      "order": 3,
+      "status": "test",
+      "network": "minima",
+      "summary": "The token on Minima that stands for ETH brought over the Bridge, one for one. In test: no value.",
+      "operator": "Made and taken back by the Bridge",
+      "roles": [
+        "ETH on Minima"
+      ],
+      "technical": {
+        "tokenId": "0xE3DAF6B8E3595DD1A02E886EAB2F6E00C98AC89CD3B62AEB6ABF0BC4CCEC1C59",
+        "notes": "Named \"ETHx (BRIDGE-G1 test, no value)\", 200,000 at 8 decimals."
+      },
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "cluster": "tokens",
+      "testOnly": true,
+      "place": {
+        "x": -1,
+        "z": -26
+      },
+      "testOf": "ethx-prod"
+    },
+    {
+      "id": "stables-app",
+      "name": "Stables app for shoppers and savers",
+      "short": "Shoppers and savers",
+      "category": "app",
+      "layer": 3,
+      "group": "stables",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "summary": "The Android app. It runs its own Minima node, or uses MinimaCore on the same phone. People keep their own keys, pay by touch even offline, claim from the faucet and make or return xWiniwa. A balance shows as ready only once it is proven on chain. Today its tokens are test tokens, with no value.",
+      "operator": "The development team builds it; each person runs it on their own phone",
+      "roles": [
+        "Holds the person's own keys and balances",
+        "Pays phone to phone by touch",
+        "Claims Winiwa and makes xWiniwa"
+      ],
+      "technical": {
+        "notes": "Release line 0.0.14. One signed Android app; it runs its built-in node or uses MinimaCore."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-app"
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -62,
+        "z": 40
+      }
+    },
+    {
+      "id": "card",
+      "name": "Stables card",
+      "short": "Card",
+      "category": "app",
+      "layer": 3,
+      "group": "stables",
+      "order": 2,
+      "status": "test",
+      "network": "minima",
+      "summary": "Money held on the phone by keys kept in its secure hardware, paid phone to phone by touch, even offline. The money behind every card sits in the card vault. It is in test with tokens of no value; an independent review comes before real money.",
+      "operator": "Each person holds their own card in the app",
+      "roles": [
+        "Pays by touch, even offline",
+        "Adds money from Savings and sends it back through the card vault"
+      ],
+      "technical": {},
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-card-evidence"
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -36,
+        "z": 40
+      }
+    },
+    {
+      "id": "guardian-programs",
+      "name": "Guardian and approver programs",
+      "short": "Watch programs",
+      "category": "bot-or-program",
+      "layer": 3,
+      "group": "stables",
+      "order": 3,
+      "status": "test",
+      "network": "minima",
+      "summary": "The programs the seats run. Approver programs sign the seals; guardian programs read the vault every 5 minutes and check each request and approval again. Today the guardian programs only read, and a person posts each stop or release.",
+      "operator": "The development team runs them today, for each seat",
+      "roles": [
+        "Sign seals for the approver seats",
+        "Check every request and approval for the guardian seats"
+      ],
+      "technical": {
+        "notes": "Test version 0.1."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-card-evidence/tree/main/programs"
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -49,
+        "z": -8
+      }
+    },
+    {
+      "id": "stablesagent",
+      "name": "StablesAgent",
+      "short": "StablesAgent",
+      "category": "bot-or-program",
+      "layer": 3,
+      "group": "stables",
+      "order": 4,
+      "status": "live",
+      "network": "offchain",
+      "summary": "Answers questions about Stables, in the Telegram community and on the website through the agent button.",
+      "operator": "The development team runs it today",
+      "roles": [
+        "Answers questions in Telegram",
+        "Answers questions on the website"
+      ],
+      "technical": {
+        "notes": "On the web at agent.stablescouncil.org and in the Telegram community t.me/stablescommunity."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -98,
+        "z": 16
+      }
+    },
+    {
+      "id": "onchain-watch",
+      "name": "Onchain Watch",
+      "short": "Onchain Watch",
+      "category": "server-service",
+      "layer": 3,
+      "group": "stables",
+      "order": 5,
+      "status": "live",
+      "network": "minima",
+      "summary": "A public page that shows who holds Minima and the test tokens, updated daily from the Council's archive of the Minima network. Names for addresses are suggested by the community and checked by the Council first.",
+      "operator": "The development team runs it today",
+      "roles": [
+        "Shows holders and activity",
+        "Takes community suggestions for address names"
+      ],
+      "technical": {
+        "notes": "Page: stablescouncil.org/onchain-watch.html"
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stablescouncil.github.io"
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -90,
+        "z": -22
+      }
+    },
+    {
+      "id": "council-notices",
+      "name": "Council notices",
+      "short": "Notices",
+      "category": "server-service",
+      "layer": 3,
+      "group": "stables",
+      "order": 6,
+      "status": "live",
+      "network": "offchain",
+      "summary": "The Council's public notices, shown on the website and in the app. There is none at the moment.",
+      "operator": "The Council publishes them",
+      "roles": [
+        "Tells everyone about Council decisions that affect them"
+      ],
+      "technical": {
+        "notes": "Published as stablescouncil.org/council-notices.json"
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stablescouncil.github.io"
+      },
+      "cluster": "apps",
+      "place": {
+        "x": -80,
+        "z": 16
+      }
+    },
+    {
+      "id": "minima-bay",
+      "name": "Minima Bay",
+      "short": "Minima Bay",
+      "category": "app",
+      "layer": 3,
+      "group": "bay",
+      "order": 1,
+      "status": "test",
+      "network": "minima",
+      "summary": "The trading app that carries The Pool and The Rapids, held by the Council with the card and the Bridge as one structure. It is in its testing phase.",
+      "operator": "The development team operates it today",
+      "roles": [
+        "Buy and sell on The Pool and The Rapids"
+      ],
+      "technical": {
+        "notes": "Site: minimabay.org"
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "bay",
+      "place": {
+        "x": 22,
+        "z": 16
+      }
+    },
+    {
+      "id": "the-rapids",
+      "name": "The Rapids",
+      "short": "The Rapids",
+      "category": "server-service",
+      "layer": 3,
+      "group": "bay",
+      "order": 2,
+      "status": "test",
+      "network": "offchain",
+      "summary": "A fast order book, the main market of Minima Bay. Orders are matched off chain by the matchers and settled on Minima.",
+      "operator": "The matchers, chosen by the Council",
+      "roles": [
+        "Matches orders fast",
+        "Its prices carry over to The Pool"
+      ],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "cluster": "bay",
+      "place": {
+        "x": 20,
+        "z": -22
+      }
+    },
+    {
+      "id": "minimacore",
+      "name": "MinimaCore",
+      "short": "MinimaCore",
+      "category": "app",
+      "layer": 3,
+      "group": "minima",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "summary": "Minima's own node app for Android. A person who already runs it can let the Stables app use it on the same phone instead of the app's built-in node.",
+      "operator": "The Minima project builds it; each person runs it on their own phone",
+      "roles": [
+        "Runs a Minima node on the phone"
+      ],
+      "technical": {
+        "notes": "Minima's official node app (version 1.7.2 or later)."
+      },
+      "code": {
+        "none": "Built by the Minima project: minima.global"
+      },
+      "cluster": "networks",
+      "place": {
+        "x": -88,
+        "z": -86
+      }
+    },
+    {
+      "id": "minima-network",
+      "name": "Minima network",
+      "short": "Minima",
+      "category": "outside-network",
+      "layer": 4,
+      "group": "minima",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "summary": "The network every Stables script runs on. Everything runs on the main Minima network; the parts in test use test tokens with no value instead of a test network.",
+      "operator": "The Minima network: every phone and computer that runs a Minima node",
+      "roles": [
+        "Runs every script on this map",
+        "Every phone running Stables can be one of its nodes"
+      ],
+      "technical": {
+        "notes": "Explorer: explorer.minima.global"
+      },
+      "code": {
+        "none": "Built by the Minima project: minima.global"
+      },
+      "cluster": "networks",
+      "place": {
+        "x": -24,
+        "z": -86
+      }
+    },
+    {
+      "id": "ethereum",
+      "name": "Ethereum",
+      "short": "Ethereum",
+      "category": "outside-network",
+      "layer": 4,
+      "group": "outside",
+      "order": 1,
+      "status": "live",
+      "network": "ethereum",
+      "summary": "Ethereum's main network. It is not part of Stables: it is the other side of the Bridge once it carries real ETH.",
+      "operator": "The Ethereum network",
+      "roles": [
+        "Will hold the ETH side of the Bridge"
+      ],
+      "technical": {},
+      "code": {
+        "none": "An outside network, not built by Stables"
+      },
+      "cluster": "outside",
+      "place": {
+        "x": 75,
+        "z": -86
+      },
+      "outside": true
+    },
+    {
+      "id": "sepolia",
+      "name": "Sepolia (Ethereum test network)",
+      "short": "Sepolia",
+      "category": "outside-network",
+      "layer": 4,
+      "group": "outside",
+      "order": 2,
+      "status": "test",
+      "network": "sepolia",
+      "summary": "The other side of the Bridge. The Bridge is tested on Sepolia, Ethereum's test network, before it touches the main Ethereum network. It is not part of Stables.",
+      "operator": "The Ethereum network",
+      "roles": [
+        "Holds the ETH side of the Bridge"
+      ],
+      "technical": {},
+      "code": {
+        "none": "An outside network, not built by Stables"
+      },
+      "cluster": "outside",
+      "testOnly": true,
+      "place": {
+        "x": 75,
+        "z": -86
+      },
+      "testOf": "ethereum",
+      "outside": true
+    },
+    {
+      "id": "venues",
+      "name": "Minima Venues",
+      "short": "Minima Venues",
+      "category": "app",
+      "layer": 3,
+      "group": "venues",
+      "order": 1,
+      "status": "test",
+      "network": "minima",
+      "summary": "Minima Venues is a market-making tool: it places buy and sell orders on the venues where MINIMA is traded, decentralised and centralised exchanges, including The Rapids and The Pool on Minima Bay, so there is always a price to trade at. Because it works across venues, it can also trade between them when their prices differ. In Beta: test tokens only on Minima Bay.",
+      "operator": "Each person who installs it runs it on their own computer; the development team runs it for Minima Bay today",
+      "roles": [
+        "Makes markets wherever MINIMA is traded",
+        "Places orders on The Rapids and The Pool",
+        "Trades between venues when their prices differ"
+      ],
+      "technical": {
+        "notes": "Free and open code under the MIT licence. Released as Beta. It holds no public address of its own."
+      },
+      "code": {
+        "published": false
+      },
+      "cluster": "bay",
+      "place": {
+        "x": 38,
+        "z": 16
+      }
+    },
+    {
+      "id": "bridge-guardians",
+      "name": "Bridge guardians (7)",
+      "short": "Bridge guardians",
+      "category": "seat-or-role",
+      "layer": 1,
+      "group": "bay",
+      "order": 3,
+      "status": "test",
+      "network": "offchain",
+      "summary": "Seven guardians watch every payout of the Bridge. One can stop a single payout, three together can freeze, four can release a freeze, and five can move to a backup set of approvers after 7 days frozen. Every stop ends by itself. For this test one team holds every key.",
+      "operator": "One team holds every key for this test",
+      "roles": [
+        "Stop a payout (1 of 7)",
+        "Freeze (3 of 7)",
+        "Release a freeze (4 of 7)",
+        "Move to a backup approver set after 7 days frozen (5 of 7)"
+      ],
+      "technical": {
+        "signatures": "1 stops, 3 freeze, 4 release, 5 move to a backup set (of 7)",
+        "links": [
+          {
+            "label": "Who holds the keys",
+            "url": "https://github.com/minima-bay/the-bridge/blob/main/deployments/sepolia-test/README.md#who-holds-the-keys"
+          }
+        ]
+      },
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "cluster": "people",
+      "place": {
+        "x": 68,
+        "z": -51
+      }
+    },
+    {
+      "id": "bridge-mainnet",
+      "name": "The Bridge on Ethereum",
+      "short": "Bridge",
+      "category": "contract-script",
+      "layer": 2,
+      "group": "bay",
+      "order": 3,
+      "status": "upcoming",
+      "network": "ethereum",
+      "cluster": "bay",
+      "summary": "The Bridge between Ethereum's main network and Minima, for real ETH. Before it carries any real value, its keys move to at least four separate holders, each with at most two guardian seats.",
+      "operator": "Nobody: its contracts follow their own rules. Bridge approvers and guardians check it",
+      "roles": [
+        "Will bring ETH to Minima as ETHx and take it back"
+      ],
+      "technical": {},
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "place": {
+        "x": 60,
+        "z": -22
+      }
+    },
+    {
+      "id": "ethx-prod",
+      "name": "ETHx",
+      "short": "ETHx",
+      "category": "token",
+      "layer": 2,
+      "group": "bay",
+      "order": 4,
+      "status": "upcoming",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "The token on Minima that will stand for real ETH brought over the Bridge, one for one.",
+      "operator": "Made and taken back by the Bridge",
+      "roles": [
+        "ETH on Minima"
+      ],
+      "technical": {},
+      "code": {
+        "url": "https://github.com/minima-bay/the-bridge"
+      },
+      "place": {
+        "x": -1,
+        "z": -26
+      }
+    },
+    {
+      "id": "usds",
+      "name": "USDs",
+      "short": "USDs",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 9,
+      "status": "upcoming",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "USD Stables, the dollar coin of Stables.",
+      "roles": [],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "place": {
+        "x": -27,
+        "z": -26
+      }
+    },
+    {
+      "id": "eurs",
+      "name": "EURs",
+      "short": "EURs",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 10,
+      "status": "upcoming",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "EUR Stables, the euro coin of Stables.",
+      "roles": [],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "place": {
+        "x": -14,
+        "z": -26
+      }
+    },
+    {
+      "id": "other-markets",
+      "name": "Other MINIMA markets (DEX and CEX)",
+      "short": "Other MINIMA markets",
+      "category": "outside-network",
+      "layer": 4,
+      "group": "outside",
+      "order": 3,
+      "status": "live",
+      "network": "offchain",
+      "cluster": "networks",
+      "summary": "The other places where MINIMA is traded, on decentralised and centralised exchanges. Minima Venues makes markets there too.",
+      "operator": "Each exchange runs its own market",
+      "roles": [
+        "Where MINIMA is also traded"
+      ],
+      "technical": {},
+      "code": {
+        "none": "Outside markets, not built by Stables"
+      },
+      "place": {
+        "x": 32,
+        "z": -86
+      }
+    },
+    {
+      "id": "merchant-wallet",
+      "name": "Merchant wallet",
+      "short": "Merchant wallet",
+      "category": "app",
+      "layer": 3,
+      "group": "stables",
+      "order": 0,
+      "status": "test",
+      "network": "minima",
+      "cluster": "apps",
+      "focal": true,
+      "summary": "The heart of Stables: the Stables app with its merchant account. A shop opens it in minutes, with no one's authorisation, gets paid in seconds when a customer holds their phone to the shop's, and keeps the takings in its own wallet, under its own keys.",
+      "operator": "The development team builds it; each merchant runs it on their own phone",
+      "roles": [
+        "Gets paid phone to phone, even offline",
+        "Sends invoices and shows the shop's payments",
+        "Holds the shop's own keys and takings"
+      ],
+      "technical": {
+        "notes": "The merchant account of the Stables app, switched on in Settings: My shop, Invoice and Ambassadors."
+      },
+      "code": {
+        "url": "https://github.com/StablesCouncil/stables-app"
+      },
+      "place": {
+        "x": -10,
+        "z": 40
+      }
+    },
+    {
+      "id": "tradfi",
+      "name": "TradFi: banks and bank money",
+      "short": "TradFi (banks)",
+      "category": "outside-network",
+      "layer": 4,
+      "group": "outside",
+      "order": 4,
+      "status": "live",
+      "network": "offchain",
+      "cluster": "outside",
+      "outside": true,
+      "summary": "Traditional finance: banks, bank accounts and the money in them. It is not part of Stables. Stables connects to it through on and off ramps.",
+      "operator": "Each bank runs its own accounts",
+      "roles": [
+        "Where bank money lives"
+      ],
+      "technical": {},
+      "code": {
+        "none": "Traditional finance, not built by Stables"
+      },
+      "place": {
+        "x": 107,
+        "z": -86
+      }
+    },
+    {
+      "id": "eth-ramp",
+      "name": "ETH on/off ramp",
+      "short": "ETH on/off ramp",
+      "category": "server-service",
+      "layer": 3,
+      "group": "outside",
+      "order": 5,
+      "status": "live",
+      "network": "offchain",
+      "cluster": "outside",
+      "outside": true,
+      "summary": "Outside services that change bank money into ETH and ETH back into bank money. They are not part of Stables. With the Bridge, once it is live, this will be the way from a bank account to Minima.",
+      "operator": "Each service runs its own ramp",
+      "roles": [
+        "Changes bank money into ETH and back"
+      ],
+      "technical": {},
+      "code": {
+        "none": "Outside services, not built by Stables"
+      },
+      "place": {
+        "x": 91,
+        "z": -22
+      }
+    },
+    {
+      "id": "direct-ramp",
+      "name": "Direct on/off ramp",
+      "short": "Direct on/off ramp",
+      "category": "server-service",
+      "layer": 3,
+      "group": "stables",
+      "order": 10,
+      "status": "upcoming",
+      "network": "offchain",
+      "cluster": "money",
+      "summary": "Will connect USDs and EURs directly to bank money, so a merchant or a saver can move between a bank account and Stables without going through ETH.",
+      "roles": [
+        "Will change bank money into the coins of Stables and back"
+      ],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "place": {
+        "x": 91,
+        "z": 40
+      }
+    },
+    {
+      "id": "tokens",
+      "name": "All tokens",
+      "short": "All tokens",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 0,
+      "status": "live",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "Every token on the map in one place. Live today: MINIMA. Upcoming: xMinima, USDs, EURs and ETHx for real ETH; ETHx is in test with no value. People keep tokens in their own wallet, put them on the card, get paid in them as a merchant, and trade them on Minima Bay.",
+      "roles": [
+        "Held in the person's own wallet",
+        "Put on the card",
+        "Paid to the merchant",
+        "Traded on The Rapids and The Pool"
+      ],
+      "technical": {},
+      "code": {
+        "none": "A group of tokens, not one program"
+      },
+      "place": {
+        "x": -14,
+        "z": 14
+      }
+    },
+    {
+      "id": "minima-coin",
+      "name": "MINIMA",
+      "short": "MINIMA",
+      "category": "token",
+      "layer": 2,
+      "group": "minima",
+      "order": 1,
+      "status": "live",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "The coin of the Minima network. It is not issued by Stables; it is traded on Minima Bay and on other markets.",
+      "roles": [
+        "The Minima network's own coin"
+      ],
+      "technical": {},
+      "code": {
+        "none": "The Minima network's coin, not built by Stables"
+      },
+      "place": {
+        "x": -24,
+        "z": -2
+      }
+    },
+    {
+      "id": "xminima",
+      "name": "xMinima",
+      "short": "xMinima",
+      "category": "token",
+      "layer": 2,
+      "group": "stables",
+      "order": 8,
+      "status": "upcoming",
+      "network": "minima",
+      "cluster": "tokens",
+      "summary": "Anyone can take a stake in the system's equity through xMinima. It rises and falls with MINIMA, and can lose value.",
+      "roles": [],
+      "technical": {},
+      "code": {
+        "published": false
+      },
+      "place": {
+        "x": -4,
+        "z": -2
+      }
+    },
+    {
+      "id": "eth",
+      "name": "ETH",
+      "short": "ETH",
+      "category": "token",
+      "layer": 2,
+      "group": "outside",
+      "order": 6,
+      "status": "live",
+      "network": "ethereum",
+      "cluster": "outside",
+      "outside": true,
+      "summary": "The coin of Ethereum. It is not part of Stables. The Bridge locks ETH on Ethereum and makes the same amount of ETHx on Minima.",
+      "roles": [
+        "Locked by the Bridge on Ethereum"
+      ],
+      "technical": {},
+      "code": {
+        "none": "Ethereum's coin, not built by Stables"
+      },
+      "place": {
+        "x": 76,
+        "z": -22
+      }
+    },
+    {
+      "id": "eth-test",
+      "name": "ETH on Sepolia (test)",
+      "short": "ETH (test)",
+      "category": "token",
+      "layer": 2,
+      "group": "outside",
+      "order": 7,
+      "status": "test",
+      "network": "sepolia",
+      "cluster": "outside",
+      "outside": true,
+      "testOnly": true,
+      "testOf": "eth",
+      "summary": "Test ETH on Sepolia, Ethereum's test network, used by the test Bridge. No value. It is not part of Stables.",
+      "roles": [
+        "Locked by the test Bridge"
+      ],
+      "technical": {},
+      "code": {
+        "none": "Ethereum's test coin, not built by Stables"
+      },
+      "place": {
+        "x": 76,
+        "z": -22
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "council",
+      "to": "dev-team",
+      "kind": "governs",
+      "label": "The Council decides who operates each role; today it is the development team"
+    },
+    {
+      "from": "council",
+      "to": "approvers",
+      "kind": "governs",
+      "label": "The Council decides who holds each approver seat, and for how long"
+    },
+    {
+      "from": "council",
+      "to": "guardians",
+      "kind": "governs",
+      "label": "The Council decides who holds each guardian seat, and for how long"
+    },
+    {
+      "from": "council",
+      "to": "matchers",
+      "kind": "governs",
+      "label": "The Council decides who matches The Rapids, their bond and their fee"
+    },
+    {
+      "from": "council",
+      "to": "bridge-validators",
+      "kind": "governs",
+      "label": "The Council decides the Bridge approvers, their bond and the fee each way"
+    },
+    {
+      "from": "council",
+      "to": "minima-bay",
+      "kind": "governs",
+      "label": "The Council decides the markets of Minima Bay and their fees"
+    },
+    {
+      "from": "council",
+      "to": "council-notices",
+      "kind": "feeds",
+      "label": "The Council publishes its notices"
+    },
+    {
+      "from": "dev-team",
+      "to": "stables-app",
+      "kind": "operates",
+      "label": "The development team builds the app"
+    },
+    {
+      "from": "dev-team",
+      "to": "guardian-programs",
+      "kind": "operates",
+      "label": "The development team runs the seat programs today"
+    },
+    {
+      "from": "dev-team",
+      "to": "stablesagent",
+      "kind": "operates",
+      "label": "The development team runs StablesAgent"
+    },
+    {
+      "from": "dev-team",
+      "to": "onchain-watch",
+      "kind": "operates",
+      "label": "The development team runs Onchain Watch"
+    },
+    {
+      "from": "approvers",
+      "to": "card-vault",
+      "kind": "signs-for",
+      "label": "7 of the 11 approvers sign each seal of the card vault"
+    },
+    {
+      "from": "guardians",
+      "to": "card-vault",
+      "kind": "signs-for",
+      "label": "Guardians can stop a payout, freeze the vault, or overrule a refusal"
+    },
+    {
+      "from": "approvers",
+      "to": "guardian-programs",
+      "kind": "uses",
+      "label": "Each approver seat runs the approver program"
+    },
+    {
+      "from": "guardians",
+      "to": "guardian-programs",
+      "kind": "uses",
+      "label": "Each guardian seat runs the guardian program"
+    },
+    {
+      "from": "card",
+      "to": "card-vault",
+      "kind": "depends-on",
+      "label": "The money behind every card sits in the card vault"
+    },
+    {
+      "from": "card-vault",
+      "to": "stables-app",
+      "kind": "pays-out",
+      "label": "The vault pays back to the person's Savings after the wait"
+    },
+    {
+      "from": "faucet",
+      "to": "winiwa",
+      "kind": "holds",
+      "label": "The faucet held the whole Winiwa supply from the start"
+    },
+    {
+      "from": "faucet",
+      "to": "stables-app",
+      "kind": "pays-out",
+      "label": "The app claims 1,000 Winiwa at a time from the faucet"
+    },
+    {
+      "from": "par-vault",
+      "to": "xwiniwa",
+      "kind": "issues",
+      "label": "The xWiniwa vault makes xWiniwa 1 for 1 against Winiwa"
+    },
+    {
+      "from": "par-vault",
+      "to": "winiwa",
+      "kind": "holds",
+      "label": "The xWiniwa vault holds the Winiwa put in"
+    },
+    {
+      "from": "stables-app",
+      "to": "par-vault",
+      "kind": "uses",
+      "label": "The app makes and returns xWiniwa through the vault"
+    },
+    {
+      "from": "book-anchor",
+      "to": "stables-app",
+      "kind": "feeds",
+      "label": "A new phone finds the order book, faucet and vaults through the book anchor"
+    },
+    {
+      "from": "stables-app",
+      "to": "minimacore",
+      "kind": "uses",
+      "label": "The app can use MinimaCore on the same phone instead of its own node"
+    },
+    {
+      "from": "stables-app",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "The app's node is one of the Minima network's nodes"
+    },
+    {
+      "from": "minimacore",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "MinimaCore is a Minima node"
+    },
+    {
+      "from": "stablesagent",
+      "to": "stables-app",
+      "kind": "feeds",
+      "label": "StablesAgent explains the app and answers questions"
+    },
+    {
+      "from": "onchain-watch",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "Onchain Watch reads the Council's archive of the Minima network"
+    },
+    {
+      "from": "council-notices",
+      "to": "stables-app",
+      "kind": "feeds",
+      "label": "The app shows the Council's notices"
+    },
+    {
+      "from": "minima-bay",
+      "to": "the-pool",
+      "kind": "holds",
+      "label": "Minima Bay carries The Pool"
+    },
+    {
+      "from": "minima-bay",
+      "to": "the-rapids",
+      "kind": "holds",
+      "label": "Minima Bay carries The Rapids"
+    },
+    {
+      "from": "matchers",
+      "to": "the-rapids",
+      "kind": "operates",
+      "label": "The matchers match the orders on The Rapids"
+    },
+    {
+      "from": "the-rapids",
+      "to": "the-pool",
+      "kind": "feeds",
+      "label": "Prices on The Rapids carry over to The Pool"
+    },
+    {
+      "from": "bridge-validators",
+      "to": "bridge",
+      "kind": "signs-for",
+      "label": "5 of the 7 Bridge approvers sign each crossing. For this test one team holds every key; before real value the keys move to at least four separate holders."
+    },
+    {
+      "from": "bridge",
+      "to": "ethx",
+      "kind": "issues",
+      "label": "The Bridge makes ETHx on Minima for ETH locked on Ethereum"
+    },
+    {
+      "from": "bridge",
+      "to": "sepolia",
+      "kind": "bridges",
+      "label": "The ETH side of the test Bridge, on Sepolia"
+    },
+    {
+      "from": "bridge",
+      "to": "minima-network",
+      "kind": "bridges",
+      "label": "The ETHx side of the Bridge"
+    },
+    {
+      "from": "card-vault",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "The card vault runs on the Minima network"
+    },
+    {
+      "from": "the-pool",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "The Pool runs on the Minima network"
+    },
+    {
+      "from": "venues",
+      "to": "the-rapids",
+      "kind": "feeds",
+      "label": "Minima Venues places orders on The Rapids"
+    },
+    {
+      "from": "venues",
+      "to": "the-pool",
+      "kind": "feeds",
+      "label": "Minima Venues places orders on The Pool"
+    },
+    {
+      "from": "bridge-guardians",
+      "to": "bridge",
+      "kind": "signs-for",
+      "label": "Bridge guardians can stop a payout, freeze the Bridge, or move to a backup approver set"
+    },
+    {
+      "from": "bridge-mainnet",
+      "to": "ethereum",
+      "kind": "bridges",
+      "label": "The ETH side of the Bridge, once it carries real ETH"
+    },
+    {
+      "from": "bridge-mainnet",
+      "to": "ethx-prod",
+      "kind": "issues",
+      "label": "The Bridge will make ETHx on Minima for ETH locked on Ethereum"
+    },
+    {
+      "from": "bridge-mainnet",
+      "to": "minima-network",
+      "kind": "bridges",
+      "label": "The ETHx side of the Bridge"
+    },
+    {
+      "from": "approvers",
+      "to": "card-vault-next",
+      "kind": "signs-for",
+      "label": "The approvers will sign for the next card vault"
+    },
+    {
+      "from": "guardians",
+      "to": "card-vault-next",
+      "kind": "signs-for",
+      "label": "The guardians will watch the next card vault"
+    },
+    {
+      "from": "card",
+      "to": "card-vault-next",
+      "kind": "holds",
+      "label": "The money behind every card will sit in the next card vault"
+    },
+    {
+      "from": "card-vault-next",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "The next card vault will run on the Minima network"
+    },
+    {
+      "from": "venues",
+      "to": "other-markets",
+      "kind": "feeds",
+      "label": "Minima Venues makes markets on the other venues where MINIMA is traded"
+    },
+    {
+      "from": "bridge-validators",
+      "to": "bridge-mainnet",
+      "kind": "signs-for",
+      "label": "The Bridge approvers will sign each crossing, their keys held by at least four separate holders"
+    },
+    {
+      "from": "bridge-guardians",
+      "to": "bridge-mainnet",
+      "kind": "signs-for",
+      "label": "Bridge guardians will be able to stop a payout or freeze the Bridge"
+    },
+    {
+      "from": "card-vault-next",
+      "to": "stables-app",
+      "kind": "pays-out",
+      "label": "The next vault will pay back to the person's Savings after the wait"
+    },
+    {
+      "from": "stables-app",
+      "to": "merchant-wallet",
+      "kind": "pays-out",
+      "label": "Shoppers pay the merchant by holding their phone to the shop's, even offline"
+    },
+    {
+      "from": "dev-team",
+      "to": "merchant-wallet",
+      "kind": "operates",
+      "label": "The development team builds the merchant account"
+    },
+    {
+      "from": "stablesagent",
+      "to": "merchant-wallet",
+      "kind": "feeds",
+      "label": "StablesAgent explains the merchant account and answers questions"
+    },
+    {
+      "from": "council-notices",
+      "to": "merchant-wallet",
+      "kind": "feeds",
+      "label": "The merchant wallet shows the Council's notices"
+    },
+    {
+      "from": "merchant-wallet",
+      "to": "minima-network",
+      "kind": "depends-on",
+      "label": "The merchant wallet's node is one of the Minima network's nodes"
+    },
+    {
+      "from": "eth-ramp",
+      "to": "tradfi",
+      "kind": "bridges",
+      "label": "Changes bank money into ETH, and ETH back into bank money"
+    },
+    {
+      "from": "direct-ramp",
+      "to": "tradfi",
+      "kind": "bridges",
+      "label": "Will connect bank money directly with the coins of Stables, without going through ETH"
+    },
+    {
+      "from": "stables-app",
+      "to": "card-vault-next",
+      "kind": "pays-out",
+      "label": "Money added to the card goes from the person's Savings into the card vault"
+    },
+    {
+      "from": "stables-app",
+      "to": "card-vault",
+      "kind": "pays-out",
+      "label": "Money added to the card goes from the person's Savings into the card vault"
+    },
+    {
+      "from": "tokens",
+      "to": "stables-app",
+      "kind": "holds",
+      "label": "The wallet holds the tokens, under the person's own keys"
+    },
+    {
+      "from": "tokens",
+      "to": "card",
+      "kind": "holds",
+      "label": "Tokens the card takes are added from Savings and pay by touch"
+    },
+    {
+      "from": "tokens",
+      "to": "merchant-wallet",
+      "kind": "pays-out",
+      "label": "The merchant is paid in tokens and keeps them in the shop's own wallet"
+    },
+    {
+      "from": "tokens",
+      "to": "the-rapids",
+      "kind": "feeds",
+      "label": "The tokens are traded on The Rapids"
+    },
+    {
+      "from": "tokens",
+      "to": "the-pool",
+      "kind": "feeds",
+      "label": "The tokens are traded on The Pool"
+    },
+    {
+      "from": "bridge-mainnet",
+      "to": "eth",
+      "kind": "holds",
+      "label": "The Bridge locks ETH on Ethereum and releases it on the way back"
+    },
+    {
+      "from": "bridge",
+      "to": "eth-test",
+      "kind": "holds",
+      "label": "The test Bridge locks test ETH on Sepolia"
+    },
+    {
+      "from": "eth-ramp",
+      "to": "eth",
+      "kind": "bridges",
+      "label": "Changes bank money into ETH, and ETH back into bank money"
+    },
+    {
+      "from": "ethereum",
+      "to": "eth",
+      "kind": "issues",
+      "label": "ETH is Ethereum's own coin"
+    }
+  ],
+  "clusters": [
+    {
+      "id": "council",
+      "label": "Council",
+      "summary": "The community that holds the mandate: it decides who runs each part, for how long and on what terms."
+    },
+    {
+      "id": "people",
+      "label": "Who runs it",
+      "summary": "The seats and roles that check, sign and run the parts. Today the development team holds every one of them, and each is handed over step by step."
+    },
+    {
+      "id": "money",
+      "label": "Vaults",
+      "summary": "The scripts on chain that hold the money, and the ramps that will bring it in."
+    },
+    {
+      "id": "tokens",
+      "label": "Tokens",
+      "summary": "Every token in one group: held in the wallet, put on the card, paid to merchants and traded on Minima Bay."
+    },
+    {
+      "id": "apps",
+      "label": "Apps and services",
+      "summary": "What people use: the app, the card, and the programs and services around them."
+    },
+    {
+      "id": "bay",
+      "label": "Minima Bay",
+      "summary": "Trading and the Bridge: the order books where tokens change hands, the tools that keep a price on them, and the Bridge to Ethereum."
+    },
+    {
+      "id": "networks",
+      "label": "Networks",
+      "summary": "The networks every part runs on, and the other markets where MINIMA is traded."
+    },
+    {
+      "id": "outside",
+      "label": "Outside Stables",
+      "summary": "Ethereum and traditional finance. Stables connects to them, but they are not part of Stables."
+    }
+  ],
+  "map": {
+    "grounds": [
+      {
+        "id": "minima",
+        "label": "Minima network",
+        "x0": -112,
+        "x1": 60
+      },
+      {
+        "id": "ethereum",
+        "label": "",
+        "x0": 60,
+        "x1": 91,
+        "outside": true
+      },
+      {
+        "id": "tradfi",
+        "label": "",
+        "x0": 91,
+        "x1": 124,
+        "outside": true
+      }
+    ],
+    "areas": [
+      {
+        "id": "tools",
+        "label": "Help and tools",
+        "x0": -108,
+        "x1": -70
+      },
+      {
+        "id": "stables",
+        "label": "Stables",
+        "x0": -66,
+        "x1": 6
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "x0": -33,
+        "x1": 5,
+        "z0": -34,
+        "z1": 22
+      },
+      {
+        "id": "trading",
+        "label": "Trading on Minima Bay",
+        "x0": 10,
+        "x1": 46
+      },
+      {
+        "id": "bridge",
+        "label": "The Bridge",
+        "x0": 46,
+        "x1": 74
+      },
+      {
+        "id": "ramps",
+        "label": "Ramps to bank money",
+        "x0": 80,
+        "x1": 102
+      }
+    ],
+    "rows": [
+      {
+        "label": "Where it runs",
+        "z": -86
+      },
+      {
+        "label": "Who decides",
+        "z": -68
+      },
+      {
+        "label": "Who runs it",
+        "z": -51
+      },
+      {
+        "label": "What runs",
+        "z": -22
+      },
+      {
+        "label": "Who uses it",
+        "z": 40
+      }
+    ],
+    "ground": "back",
+    "focal": "merchant-wallet",
+    "z0": -97,
+    "z1": 57,
+    "outsideLabel": {
+      "label": "Not part of Stables",
+      "x0": 60,
+      "x1": 124
+    },
+    "paths": [
+      {
+        "label": "Your card's money goes through the card vault",
+        "through": [
+          "stables-app",
+          "card-vault-next",
+          "card"
+        ]
+      }
+    ]
+  }
+}
