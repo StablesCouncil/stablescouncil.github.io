@@ -13,6 +13,7 @@
         { href: "/ambassadorsprogramdesc.html", label: "Ambassador Program" },
         { href: "/links.html", label: "All links" },
         { href: "/onchain-watch.html", label: "Minima Onchain Watch" },
+        { href: "/tokenomics.html", label: "Minima Tokenomics Map" },
       ],
     },
     council: {
