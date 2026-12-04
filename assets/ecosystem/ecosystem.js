@@ -736,6 +736,9 @@ function fail(text, withReload) {
    Only the fields below are read; everything else in the answer (people's addresses, notes) is ignored.
    Figures and times only: nothing here judges whether a part is safe. */
 const LIVE = { url: 'https://agent.stablescouncil.org/test-dashboard', every: 60000, wait: 8000 };
+// The Rapids (Minima Bay's public venue figures, the Bay's answer through the foreman, 2026-12-04): only each market's
+// pair, trades in 24 hours and last price, and the time of the figures. Token ids and the rest of the answer are ignored.
+const RAPIDS = { url: 'https://rapids.minimabay.org/api/venue' };
 const EXPLORER_TX = 'https://explorer.minima.global/search?q=';
 function ago(t) {
   const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
@@ -777,12 +780,37 @@ function readLive(j) {
   if (j.holders && num(j.holders.xwiniwa) != null) out.set('xwiniwa', [{ label: 'Holders', text: fmt(j.holders.xwiniwa) }]);
   return out;
 }
+const price = (v) => num(v) == null ? null : v.toLocaleString('en-GB', { maximumSignificantDigits: 6 });
+const PAIR = /^[A-Za-z0-9]{1,16}\/[A-Za-z0-9]{1,16}$/;
+function readRapids(j) {
+  const out = new Map();
+  if (!j || typeof j !== 'object' || !Array.isArray(j.markets)) return out;
+  const ms = j.markets.filter((m) => m && typeof m.pair === 'string' && PAIR.test(m.pair)).slice(0, 12);
+  if (!ms.length) return out;
+  const rows = [{ label: 'Markets', text: ms.map((m) => m.pair).join(', ') }];
+  ms.forEach((m) => {
+    const t = num(m.trades_24h), p = price(m.last_price);
+    const bits = [];
+    if (t != null) bits.push(fmt(t) + (t === 1 ? ' trade' : ' trades') + ' in the last 24 hours');
+    bits.push(p != null ? 'last price ' + p : 'no trade price yet');
+    rows.push({ label: m.pair, text: bits.join(' · ') });
+  });
+  out.set('the-rapids', rows);
+  return out;
+}
 function liveHtml(n) {
+  if (n.id === 'the-rapids') return rapidsHtml();
   const rows = S.live && S.live.states.get(n.id);
   if (!rows) return '';
   return '<div class="ec-now"><h4>Now</h4><dl>' + rows.map((r) => '<dt>' + esc(r.label) + '</dt><dd>' + esc(r.text)
     + (r.tx ? ' <a href="' + EXPLORER_TX + esc(r.tx) + '" target="_blank" rel="noopener noreferrer">see it in the explorer</a>' : '') + '</dd>').join('')
     + '</dl><p class="ec-now-src">From the Council\'s public record' + (S.live.block != null ? ', block ' + fmt(S.live.block) : '') + ', read ' + ago(S.live.readAt) + '.</p></div>';
+}
+function rapidsHtml() {
+  const rows = S.rapids && S.rapids.states.get('the-rapids');
+  if (!rows) return '';
+  return '<div class="ec-now"><h4>Now</h4><dl>' + rows.map((r) => '<dt>' + esc(r.label) + '</dt><dd>' + esc(r.text) + '</dd>').join('')
+    + "</dl><p class=\"ec-now-src\">From Minima Bay's public figures for The Rapids" + (S.rapids.at ? ', as of ' + ago(S.rapids.at) : '') + '.</p></div>';
 }
 function syncLive() {
   const el = $('ec-live'); if (!el) return;
@@ -790,7 +818,19 @@ function syncLive() {
   el.textContent = S.live ? 'Live states read ' + ago(S.live.readAt) + (S.live.block != null ? ' at block ' + fmt(S.live.block) : '') : S.liveFailed ? 'Live states are not available right now.' : '';
   el.hidden = !el.textContent;
 }
+async function loadRapids() {
+  try {
+    const r = await fetch(RAPIDS.url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const t = num(j.indexed_at) != null ? j.indexed_at : num(j.at);
+    S.rapids = { states: readRapids(j), at: t != null && Number.isFinite(new Date(t).getTime()) ? new Date(t).toISOString() : null };
+  } catch (e) {
+    // a failure keeps the last good figures, which show their own time; with none, The Rapids shows no Now section
+  }
+}
 async function loadLive() {
+  const bay = loadRapids();
   try {
     const r = await fetch(LIVE.url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -800,6 +840,7 @@ async function loadLive() {
   } catch (e) {
     if (!S.live) S.liveFailed = true;      // a later failure keeps the last good read, which shows its own time
   }
+  await bay;
   syncLive();
   if (S.selected && !$('tk-card').hidden) select(S.selected, false);
 }

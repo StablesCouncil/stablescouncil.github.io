@@ -88,3 +88,9 @@ requests open (for the vault on the map); the faucet's last claim and claims so 
 xWiniwa out; Winiwa and xWiniwa holders. Never a person's address, the record's notes or sources. Figures and times
 only, each with its block and when it was read. If the record does not answer within 8 s, one quiet line says so and
 the map works as before. These states are not kept in this file. Later, the official register takes over as the source.
+
+The Rapids (Minima Bay's answer through the foreman, 2026-12-04): read at the same times from Minima Bay's public venue
+figures (`https://rapids.minimabay.org/api/venue`). Only each market's pair, trades in the last 24 hours and last price
+are read, with the time of the figures. Token ids, the amounts held and everything else in the answer are ignored. If
+Minima Bay does not answer, The Rapids keeps its last figures with their time. With none, it shows no Now section.
+The Pool shows no live state until Minima Bay offers a public read path.
