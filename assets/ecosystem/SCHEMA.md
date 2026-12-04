@@ -90,7 +90,8 @@ only, each with its block and when it was read. If the record does not answer wi
 the map works as before. These states are not kept in this file. Later, the official register takes over as the source.
 
 The Rapids (Minima Bay's answer through the foreman, 2026-12-04): read at the same times from Minima Bay's public venue
-figures (`https://rapids.minimabay.org/api/venue`). Only each market's pair, trades in the last 24 hours and last price
-are read, with the time of the figures. Token ids, the amounts held and everything else in the answer are ignored. If
+figures (`https://rapids.minimabay.org/api/venue`). Only each market's pair, trades in the last 24 hours, last price,
+last trade (time and block) and open orders are read, with the time of the figures. A market never traded says "no
+trade yet"; when a matcher gives no count of open orders, none is shown. Token ids, the amounts held and everything else in the answer are ignored. If
 Minima Bay does not answer, The Rapids keeps its last figures with their time. With none, it shows no Now section.
 The Pool shows no live state until Minima Bay offers a public read path.

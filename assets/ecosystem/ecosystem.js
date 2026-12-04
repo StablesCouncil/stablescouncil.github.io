@@ -737,7 +737,8 @@ function fail(text, withReload) {
    Figures and times only: nothing here judges whether a part is safe. */
 const LIVE = { url: 'https://agent.stablescouncil.org/test-dashboard', every: 60000, wait: 8000 };
 // The Rapids (Minima Bay's public venue figures, the Bay's answer through the foreman, 2026-12-04): only each market's
-// pair, trades in 24 hours and last price, and the time of the figures. Token ids and the rest of the answer are ignored.
+// pair, trades in 24 hours, last price, last trade (time and block) and open orders, and the time of the figures.
+// Token ids and the rest of the answer are ignored.
 const RAPIDS = { url: 'https://rapids.minimabay.org/api/venue' };
 const EXPLORER_TX = 'https://explorer.minima.global/search?q=';
 function ago(t) {
@@ -789,10 +790,14 @@ function readRapids(j) {
   if (!ms.length) return out;
   const rows = [{ label: 'Markets', text: ms.map((m) => m.pair).join(', ') }];
   ms.forEach((m) => {
-    const t = num(m.trades_24h), p = price(m.last_price);
+    const t = num(m.trades_24h), p = price(m.last_price), o = num(m.open_orders), b = num(m.last_trade_block);
+    const lt = num(m.last_trade_at) != null && Number.isFinite(new Date(m.last_trade_at).getTime()) ? new Date(m.last_trade_at).toISOString() : null;
     const bits = [];
     if (t != null) bits.push(fmt(t) + (t === 1 ? ' trade' : ' trades') + ' in the last 24 hours');
-    bits.push(p != null ? 'last price ' + p : 'no trade price yet');
+    if (lt) bits.push('last trade ' + ago(lt) + (b != null ? ' · block ' + fmt(b) : ''));
+    if (p != null) bits.push('last price ' + p);
+    else bits.push(lt ? 'no trade price yet' : 'no trade yet');
+    if (o != null) bits.push(fmt(o) + (o === 1 ? ' open order' : ' open orders'));     // left out when the matcher gives no count
     rows.push({ label: m.pair, text: bits.join(' · ') });
   });
   out.set('the-rapids', rows);
