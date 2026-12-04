@@ -110,7 +110,11 @@ export default function (api) {
   const head = document.createElement('div'); head.className = 'tk-replay-head';
   const dateEl = document.createElement('strong'); dateEl.id = 'tk-replay-date';
   const countEl = document.createElement('span'); countEl.id = 'tk-replay-count'; countEl.className = 'tk-replay-count';
-  head.append(dateEl, countEl);
+  // an option: while the map fills, also draw each address's connection to the address it descends from
+  const linkLab = document.createElement('label'); linkLab.className = 'tk-check';
+  const linkBox = document.createElement('input'); linkBox.type = 'checkbox'; linkBox.id = 'tk-replay-links'; linkBox.setAttribute('role', 'switch');
+  linkLab.append(linkBox, document.createTextNode(' Show connections'));
+  head.append(dateEl, linkLab, countEl);
 
   const row = document.createElement('div'); row.className = 'tk-replay-row';
   const playBtn = document.createElement('button');
@@ -134,6 +138,32 @@ export default function (api) {
 
   box.append(head, row, scale, note);
   slot.appendChild(box);
+
+  /* ---------- the connections: one thin line from each address drawn to the nearest drawn address it descends from ---------- */
+  let tree = null;
+  function drawTree() {
+    const T = S.three, THREE = api.THREE; if (!T || !THREE) return;
+    if (!linkBox.checked) { if (tree && tree.visible) { tree.visible = false; api.dirty(); } return; }
+    const pts = [];
+    for (const n of S.nodes) {
+      if (n.isOrigin || !api.shown(n) || n.drawSize === 0) continue;
+      let p = n.parent;
+      while (p && !p.isOrigin && (p.waypoint ? !S.showWay : !api.shown(p))) p = p.parent;   // past what is not drawn
+      if (!p) continue;
+      const a = api.bodyOf(n).pos, b = api.bodyOf(p).pos;
+      if (a && b && a !== b) pts.push(a, b);
+    }
+    if (!tree) {
+      tree = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }));
+      tree.frustumCulled = false; T.scene.add(tree);
+    }
+    tree.geometry.dispose(); tree.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+    tree.material.color.copy(api.palette().link);
+    tree.visible = pts.length > 0;
+    api.dirty();
+  }
+  linkBox.addEventListener('change', () => { drawTree(); });
+  api.on('paint', drawTree);
 
   /* ---------- updating ---------- */
   function countDrawn() {
@@ -189,7 +219,7 @@ export default function (api) {
   function frame(now) {
     if (!playing) return;
     const pos = from + (now - t0) * (last / PLAY_MS);
-    if (pos >= last) { stop(); return; }
+    if (pos >= last) { setIdx(last); stop(); return; }   // the last step is today: show it before stopping
     const i = Math.floor(pos);
     if (i !== idx) { setIdx(i); flush(); }
     raf = requestAnimationFrame(frame);

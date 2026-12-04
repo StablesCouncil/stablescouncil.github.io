@@ -77,6 +77,26 @@ export default function (api) {
     } catch (e) { return null; }
   }
   const stretch = () => (win === 1 ? 'the last 24 hours' : 'the last ' + win + ' days');
+
+  /* ---- the single transactions of the last days: their own file, read at the first list asked for ---- */
+  const hasTx = !!(rec && rec.transactions && Number(rec.transactions.count) > 0);
+  const TX_PAGE = 'https://explorer.minima.global/transactions/';
+  const linkPlace = new Map();           // the link's key -> its place in links (what the transaction file points at)
+  if (hasTx) raw.forEach((l, i) => { if (Array.isArray(l)) { const a = Number(l[0]), b = Number(l[1]); if (a >= 0 && b >= 0 && a < N && b < N && a !== b) linkPlace.set(Math.min(a, b) * N + Math.max(a, b), { i, firstIsLow: a < b }); } });
+  let txLoad = null;                     // one fetch for the page's life: Map place -> rows
+  function loadTx() {
+    if (txLoad) return txLoad;
+    const url = String(api.DATA_URL || '').replace(/live([^/]*)$/, 'tx$1');
+    txLoad = fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((d) => {
+      if (!d || Number(d.asOfBlock) !== Number(S.data.asOfBlock) || !Array.isArray(d.transactions)) throw new Error('not the list of these figures');
+      const by = new Map();
+      d.transactions.forEach((t) => { if (!by.has(t[0])) by.set(t[0], []); by.get(t[0]).push(t); });
+      return { by, days: Number(d.days) || Number(rec.days) };
+    });
+    txLoad.catch(() => { txLoad = null; });   // a failed read can be tried again
+    return txLoad;
+  }
+  let txWith = null;                     // the other address whose transactions are listed in the box, or null
   const IN = new THREE.Color('#4ade80'), OUT = new THREE.Color('#fbbf24');   // coming in, going out
   const hasWays = raw.some((l) => Array.isArray(l) && l[3] != null);
   const show = { in: true, out: true };   // the two switches: lines coming in, lines going out
@@ -156,6 +176,22 @@ export default function (api) {
     api.dirty();
   }
   api.on('paint', (p) => draw(p));
+  /* a tap on a line opens the list of its transactions */
+  if (hasTx && typeof api.onClick === 'function') api.onClick((x, y, reach) => {
+    if (!mesh || !mesh.visible || !from || !segs.length) return false;
+    const a = api.project(from.pos); if (a.z > 1 || a.z < -1) return false;
+    let best = null, bestD = Infinity;
+    segs.forEach((s) => {
+      const b = api.project(s.o.pos); if (b.z > 1 || b.z < -1) return;
+      const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
+      const d = Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy)) - s.px / 2;
+      if (d < bestD) { bestD = d; best = s; }
+    });
+    if (!best || bestD > reach) return false;
+    showTx(from, best.o);
+    return true;
+  });
   api.on('frame', () => {
     const T = S.three;
     if (!T || !mesh || !mesh.visible) return;
@@ -176,6 +212,17 @@ export default function (api) {
       '.tk-root .tk-wt-card .tk-card-links { margin-bottom: 0; max-height: none; }',
       '.d028-page .tk-root button.tk-link-btn:not(.agent-fab):disabled { color: var(--tk-ink-2) !important; cursor: default; }',
       '.tk-root label.tk-flow-win { gap: 8px; } .tk-root label.tk-flow-win select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }',
+      '.tk-root .tk-wt-card li.tk-wt-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--tk-hair); }',
+      '.tk-root .tk-wt-card li.tk-wt-row > button.tk-link-btn { flex: 1 1 auto; min-width: 0; border-bottom: 0 !important; }',
+      '.d028-page .tk-root button.tk-tx-btn:not(.agent-fab) { flex: 0 0 auto; min-height: 44px !important; height: auto !important; padding: 0 10px !important; margin: 0; border: 0 !important; border-left: 1px solid var(--tk-hair) !important; border-radius: 0 !important; background: transparent !important; color: var(--tk-accent) !important; font: 600 13px/1.2 Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; box-shadow: none !important; }',
+      '.d028-page .tk-root button.tk-tx-btn:not(.agent-fab):hover { background: var(--tk-track) !important; }',
+      '.tk-root .tk-tx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }',
+      '.tk-root .tk-tx-head h4 { margin: 0; }',
+      '.tk-root .tk-tx-list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 264px; overflow-y: auto; border-top: 1px solid var(--tk-hair); }',
+      '.tk-root .tk-tx-list li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2px 10px; align-items: center; min-height: 44px; padding: 6px 4px; border-bottom: 1px solid var(--tk-hair); font: 500 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif; color: var(--tk-ink); font-variant-numeric: tabular-nums; }',
+      '.tk-root .tk-tx-list .tk-tx-amt { text-align: right; font-weight: 700; }',
+      '.tk-root .tk-tx-list .tk-tx-id { grid-column: 1 / -1; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.tk-root .tk-tx-list a { color: var(--tk-accent); text-decoration: underline; }',
       '@media (max-width: 700px) { .tk-root .tk-wt-card { margin-top: 10px; padding-top: 10px; } }',
     ].join('\n');
     document.head.appendChild(st);
@@ -183,7 +230,7 @@ export default function (api) {
   /* the two switches, beside the other display switches */
   const metaSlot = hasWays ? api.slot('meta') : null;
   if (metaSlot && !document.getElementById('tk-show-in')) {
-    [['in', 'Incoming lines', '#4ade80'], ['out', 'Outgoing lines', '#fbbf24']].forEach((x) => {
+    [['in', 'Incoming', '#4ade80'], ['out', 'Outgoing', '#fbbf24']].forEach((x) => {
       const lab = document.createElement('label'); lab.className = 'tk-check';
       const inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'tk-show-' + x[0]; inp.checked = true; inp.setAttribute('role', 'switch');
       const dot = document.createElement('i'); dot.className = 'tk-sw-dot'; dot.style.background = x[2]; dot.setAttribute('aria-hidden', 'true');
@@ -198,9 +245,9 @@ export default function (api) {
     const sel = document.createElement('select'); sel.className = 'tk-select'; sel.id = 'tk-flow-win';
     const max = Math.floor(Number(rec.days));
     sel.innerHTML = '<option value="0">all time</option>' + [1, 2, 3, 5, 7, 14, 30, 60, 90].filter((d) => d <= max)
-      .map((d) => '<option value="' + d + '">' + (d === 1 ? 'last 24 hours' : 'last ' + d + ' days') + '</option>').join('');
-    lab.append(document.createTextNode('Lines'), sel);
-    sel.addEventListener('change', () => { win = Number(sel.value) || 0; api.paint(); renderCard(S.selected >= 0 ? S.nodes[S.selected] : null); });
+      .map((d) => '<option value="' + d + '">' + (d === 1 ? '24 hours' : d + ' days') + '</option>').join('');
+    lab.title = 'The stretch of time the lines cover, counted back from the newest figures'; lab.append(document.createTextNode('Lines over'), sel);
+    sel.addEventListener('change', () => { win = Number(sel.value) || 0; api.paint(); const cur = S.selected >= 0 ? S.nodes[S.selected] : null; if (txWith && cur) showTx(cur, txWith); else renderCard(cur); });
     metaSlot.appendChild(lab);
   }
   const cardSlot = api.slot('card');
@@ -214,13 +261,49 @@ export default function (api) {
       const n = S.nodes[Number(b.dataset.wtI)];
       if (n) api.select(n, true);
     });
+    box.addEventListener('click', (e) => {
+      const t = e.target.closest('button[data-tx-file]');
+      if (t) { const sel = S.selected >= 0 ? S.nodes[S.selected] : null, o = S.inFile[Number(t.dataset.txFile)]; if (sel && o) showTx(sel, o); return; }
+      if (e.target.closest('#tk-tx-back')) { txWith = null; renderCard(S.selected >= 0 ? S.nodes[S.selected] : null); }
+    });
   }
   function listOf(rows, key) {
     return '<ul class="tk-card-links">' + rows.slice(0, 5).map((r) =>
-      '<li><button type="button" class="tk-link-btn"' + (r.o.waypoint ? ' disabled' : ' data-wt-i="' + r.o.i + '"') + '>'
+      '<li class="tk-wt-row"><button type="button" class="tk-link-btn"' + (r.o.waypoint ? ' disabled' : ' data-wt-i="' + r.o.i + '"') + '>'
       + '<span class="tk-top-addr">' + esc(api.display(r.o)) + '</span>'
       + '<span class="tk-top-ring">' + (r.o.waypoint ? 'Holds none now' : esc(api.ringName(r.o.ringIdx))) + '</span>'
-      + '<span class="tk-top-bal">' + api.fmt(r[key], r[key] >= SCALE ? 0 : undefined) + '</span></button></li>').join('') + '</ul>';
+      + '<span class="tk-top-bal">' + api.fmt(r[key], r[key] >= SCALE ? 0 : undefined) + '</span></button>'
+      + (hasTx && r.recent ? '<button type="button" class="tk-tx-btn" data-tx-file="' + idxOf.get(r.o) + '" aria-label="List the transactions with ' + esc(api.display(r.o)) + '">List</button>' : '')
+      + '</li>').join('') + '</ul>';
+  }
+  /* the list of single transactions between the picked address and one other */
+  function showTx(n, o) {
+    if (!box || !n || !o) return;
+    txWith = o;
+    const a = idxOf.get(n), b = idxOf.get(o), lp = a == null || b == null ? null : linkPlace.get(Math.min(a, b) * N + Math.max(a, b));
+    const head = '<div class="tk-tx-head"><h4>Transactions with ' + esc(api.display(o)) + '</h4><button type="button" class="tk-btn" id="tk-tx-back">Back</button></div>';
+    box.innerHTML = head + '<p id="tk-tx-state">Reading the list…</p>';
+    box.hidden = false;
+    const card = document.getElementById('tk-card'); if (card && card.classList.contains('is-min')) { const m = document.getElementById('tk-card-min'); if (m) m.click(); }
+    box.scrollIntoView({ block: 'nearest' });
+    loadTx().then((tx) => {
+      if (txWith !== o || (S.selected >= 0 ? S.nodes[S.selected] : null) !== n) return;   // the reader moved on meanwhile
+      const days = win && win < tx.days ? win : tx.days, from = Date.parse(rec.until) / 1000 - days * 86400;
+      const rows = (lp ? tx.by.get(lp.i) || [] : []).filter((t) => t[1] == null || t[1] > from);
+      const span = days === 1 ? 'the last 24 hours' : 'the last ' + days + ' days';
+      if (!rows.length) { box.innerHTML = head + '<p id="tk-tx-state">No transaction between these two addresses in ' + span + '. The list reaches back ' + tx.days + ' days.</p>'; return; }
+      const nIsFirst = lp.firstIsLow ? a < b : a > b;   // is the picked address the link's first address
+      box.innerHTML = head + '<p id="tk-tx-state">' + rows.length + (rows.length === 1 ? ' transaction' : ' transactions') + ' in ' + span + ', newest first. Times are UTC.</p><ul class="tk-tx-list" id="tk-tx-list">'
+        + rows.map((t) => {
+          const sent = (t[3] === 1) === nIsFirst;
+          const when = t[1] == null ? 'Block ' + api.commas(String(t[5])) : new Date(t[1] * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+          let amt; try { const u = api.units(String(t[2])); amt = api.fmt(u, u >= SCALE ? 2 : undefined); } catch (e) { amt = esc(String(t[2])); }
+          return '<li><span>' + esc(when) + '</span><span class="tk-tx-amt"><i class="tk-wt-dot" style="background:' + (sent ? '#fbbf24' : '#4ade80') + '"></i>' + (sent ? 'Sent ' : 'Received ') + amt + '</span>'
+            + '<span class="tk-tx-id">' + (t[4] ? '<a href="' + TX_PAGE + encodeURIComponent(t[4]) + '" target="_blank" rel="noopener">' + esc(t[4]) + '</a>' : 'Hash not found in the archive') + '</span></li>';
+        }).join('') + '</ul><p>Each line is one transaction: its date, the MINIMA that moved between the two addresses, and its hash, which opens it in the explorer.</p>';
+    }).catch(() => {
+      if (txWith === o) box.innerHTML = head + '<p id="tk-tx-state">The list did not load. Check your connection, then press List again.</p>';
+    });
   }
   function renderCard(n) {
     if (!box) return;
@@ -230,7 +313,8 @@ export default function (api) {
       const u = amountOf(n, o); if (u == null) return;
       const fl = flows(n, o);
       if (fl) { directed = true; tin += fl.received; tout += fl.sent; }
-      rows.push({ o, u, received: fl ? fl.received : 0n, sent: fl ? fl.sent : 0n });
+      const ka = idxOf.get(n), kb = idxOf.get(o);
+      rows.push({ o, u, received: fl ? fl.received : 0n, sent: fl ? fl.sent : 0n, recent: ka != null && kb != null && recentOf.has(Math.min(ka, kb) * N + Math.max(ka, kb)) });
     });
     const over = win ? ' in ' + stretch() : '';
     const until = win && rec && rec.until ? ' Counted up to ' + new Date(rec.until).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : '';
@@ -243,7 +327,7 @@ export default function (api) {
         + (ins.length ? listOf(ins, 'received') : '<p>Nothing received from an address on the map.</p>')
         + '<h4 id="tk-weight-out"><i class="tk-wt-dot" style="background:#fbbf24"></i>Sent to ' + outs.length + (outs.length === 1 ? ' address' : ' addresses') + over + ': ' + api.fmt(tout, 0) + '</h4>'
         + (outs.length ? listOf(outs, 'sent') : '<p>Nothing sent to an address on the map.</p>')
-        + '<p>MINIMA moved with the addresses on the map, the five largest each way. A green line comes in to this address, an amber line goes out of it; where both happened the line takes the larger. A thicker line means more moved.' + until + '</p>';
+        + (until ? '<p>' + until.trim() + '</p>' : '');
     } else {
       rows.sort((a, b) => (a.u < b.u ? 1 : a.u > b.u ? -1 : 0));
       box.innerHTML = '<h4>Most Minima moved with:</h4>' + listOf(rows, 'u').replace('<ul class="tk-card-links">', '<ul class="tk-card-links" id="tk-weight-list">')
@@ -251,5 +335,5 @@ export default function (api) {
     }
     box.hidden = false;
   }
-  api.on('select', (n) => { draw(); renderCard(n || null); });
+  api.on('select', (n) => { txWith = null; draw(); renderCard(n || null); });
 }

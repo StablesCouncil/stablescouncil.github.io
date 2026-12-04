@@ -80,3 +80,5 @@ Points worth knowing (settled 2026-12-03):
     drawn as bodies.
 
 14. A link may carry a fourth element: of the Minima moved between the two addresses (the third element), the part sent by the first address to the second. The rest went the other way. `note`, when present at the top of the file, is a plain sentence shown under the method. `names` entries may give the address in its 0x or its Mx form.
+
+15. **Transactions file** (optional, beside the data file, same name with `live` replaced by `tx`): `{ "asOfBlock", "generatedAt", "days", "until", "transactions": [[i, time, moved, direction, id, block], ...] }`. `i` is the place of the link in `links`, `time` the time of the block in seconds (UTC), `moved` the Minima moved as text, `direction` 1 when the first address of the link sent, `id` the transaction id as the explorer names it (null when the archive lacks it), `block` its block. It holds the single transactions of the last `days` days between addresses of the data file. `recent.transactions` in the data file gives `{ "count", "unresolved" }`; the page offers the lists only when it is present.

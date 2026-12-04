@@ -153,6 +153,7 @@
                         <select class="tk-select" id="tk-focus" aria-label="Focus one ring"></select>
                         <button type="button" class="tk-btn" id="tk-reset">Whole map</button>
                         <button type="button" class="tk-btn" id="tk-theme">Light view</button>
+                        <button type="button" class="tk-btn tk-btn-q" id="tk-how-open" aria-haspopup="dialog" aria-controls="tk-how" aria-label="How to read this map" title="How to read this map">?</button>
                         <div class="tk-slot" id="tk-slot-toolbar"></div>
                     </div>
                     <p class="tk-msg" id="tk-search-msg" role="status" hidden></p>
@@ -166,9 +167,10 @@
                             <span>DB: <strong id="tk-block-db"></strong> <em id="tk-block-behind" title="Blocks the database is behind the network" hidden></em></span>
                         </span>
                         </span>
-                        <label class="tk-check"><input type="checkbox" id="tk-way" role="switch"> Pass-through addresses</label>
+                        <label class="tk-check"><input type="checkbox" id="tk-way" role="switch"> Pass-through</label>
                         <label class="tk-check"><input type="checkbox" id="tk-known" role="switch" checked> Known addresses</label>
                         <div class="tk-slot" id="tk-slot-meta"></div>
+                        <label class="tk-check tk-cut-lab" title="Addresses holding less MINIMA than this are left out of the map">Min. held <select class="tk-select" id="tk-cut" aria-describedby="tk-cut-out"></select></label>
                         <div class="tk-note" id="tk-sim-note" role="dialog" aria-label="About the simulated data" hidden>
                             <p>This is a preview of the page. The addresses, balances and links shown here are invented so the map can be judged before it is filled. Do not rely on any figure. The real figures replace them once the Council has checked them against the Minima network.</p>
                         </div>
@@ -234,9 +236,26 @@
                     </div>
 
                     <div class="tk-slot" id="tk-slot-below-stage"></div>
+                    <div class="tk-how-back" id="tk-how" hidden>
+                        <div class="tk-how" role="dialog" aria-modal="true" aria-labelledby="tk-how-title" tabindex="-1">
+                            <div class="tk-how-head"><h2 id="tk-how-title">How to read this map</h2><button type="button" class="tk-btn" id="tk-how-close" aria-label="Close">×</button></div>
+                    <ul>
+                        <li>The origin is the address where the Minima coin began. It sits at the center, on ring 0.</li>
+                        <li>Two addresses are linked when Minima has moved between them, in either direction. Only the Minima coin counts.</li>
+                        <li>An address sits one ring outside the closest address it is linked to. One that received Minima straight from the origin is on ring 1. One linked to a ring 1 address is on ring 2, however many other links it has.</li>
+                        <li>Addresses more than 20 steps away share the last ring, marked 20+.</li>
+                        <li>An address that passed Minima along and holds none now has no body. It still counts as a step.</li>
+                        <li>Tap a body to see every address it is linked with, drawn as lines and listed in its pop-up.</li>
+                        <li>The pop-up lists the MINIMA moved with the addresses on the map, the five largest each way. A green line comes in to the address, an amber line goes out of it; where both happened the line takes the larger. A thicker line means more moved.</li>
+                        <li>Press List in the pop-up, or tap a line on the map, for the single transactions of the last 90 days, each with its date, its amount and a link to the explorer.</li>
+                        <li>You can give an address a name, for example the exchange it belongs to. The name is kept on your device.</li>
+                        <li>The map reads the network. It moves nothing and holds nothing.</li>
+                    </ul>
+                    <details class="tk-about"><summary>How the figures are made</summary><p id="tk-method"></p></details>
+                        </div>
+                    </div>
                     <div class="tk-legend" aria-label="How to read the bodies">
                         <span><i class="tk-dot" aria-hidden="true"></i>Origin, at the center</span>
-                        <span>Near the origin <i class="tk-ramp" aria-hidden="true"></i> far from it</span>
                         <span><i class="tk-line" aria-hidden="true"></i>Links of the address you picked</span>
                         <span class="tk-sizes"><i style="width:5px;height:5px" aria-hidden="true"></i><i style="width:9px;height:9px" aria-hidden="true"></i><i style="width:15px;height:15px" aria-hidden="true"></i>&nbsp;Bigger body, more Minima</span>
                     </div>
@@ -250,15 +269,7 @@
                         <div class="tk-stat"><b id="tk-stat-top">…</b><span>of the supply is held by the 10 largest addresses</span></div>
                     </div>
 
-                    <h3>Small holdings left out</h3>
-                    <div class="tk-cutoff">
-                        <label for="tk-cut" id="tk-cut-value">…</label>
-                        <input type="range" id="tk-cut" min="0" max="27" step="1" value="0" aria-describedby="tk-cut-out">
-                        <div class="tk-cut-scale" aria-hidden="true"><span>Draw everything</span><span>Only the largest</span></div>
-                        <p class="tk-cut-out" id="tk-cut-out" aria-live="polite"></p>
-                        <p id="tk-method"></p>
-                        <div class="tk-cut-row"><button type="button" class="tk-btn" id="tk-cut-reset" hidden>Back to the proposed cutoff</button></div>
-                    </div>
+                    <p class="tk-cut-out" id="tk-cut-out" aria-live="polite"></p>
 
                     <h3>Minima held on each ring</h3>
                     <div class="tk-table-wrap">
@@ -269,26 +280,11 @@
                         </table>
                     </div>
 
-                    <h3>The 100 largest addresses</h3>
-                    <ol class="tk-top tk-top--scroll" id="tk-top" tabindex="0" aria-label="The 100 largest addresses, scroll for more"></ol>
                     <div class="tk-slot" id="tk-slot-analysis"></div>
                 </div>
 
                 <div class="tk-slot" id="tk-slot-after"></div>
 
-                <div class="devtools-panel tk-panel tk-how">
-                    <h2>How to read this map</h2>
-                    <ul>
-                        <li>The origin is the address where the Minima coin began. It sits at the center, on ring 0.</li>
-                        <li>Two addresses are linked when Minima has moved between them, in either direction. Only the Minima coin counts.</li>
-                        <li>An address sits one ring outside the closest address it is linked to. One that received Minima straight from the origin is on ring 1. One linked to a ring 1 address is on ring 2, however many other links it has.</li>
-                        <li>Addresses more than 20 steps away share the last ring, marked 20+.</li>
-                        <li>An address that passed Minima along and holds none now has no body. It still counts as a step.</li>
-                        <li>Tap a body to see every address it is linked with, drawn as lines and listed in its pop-up.</li>
-                        <li>You can give an address a name, for example the exchange it belongs to. The name is kept on your device.</li>
-                        <li>The map reads the network. It moves nothing and holds nothing.</li>
-                    </ul>
-                </div>
             </div>
         </div>
     </main>

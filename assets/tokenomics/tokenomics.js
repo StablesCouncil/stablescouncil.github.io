@@ -121,7 +121,7 @@ function prepare(data) {
   S.cut = units(CUT_STEPS[idx]);
 }
 /* ---------- what features plug into (assets/tokenomics/features/README.md) ---------- */
-const hooks = { filter: [], size: [], color: [], tip: [], body: [], on: {} };
+const hooks = { filter: [], size: [], color: [], tip: [], body: [], click: [], on: {} };
 function emit(name, arg) { (hooks.on[name] || []).forEach((f) => { try { f(arg); } catch (e) { /* a feature never takes the map down */ } }); }
 function shown(n) { return n.isOrigin || ((n.always || n.u >= S.cut) && hooks.filter.every((f) => f(n))); }
 /* the body that stands for an address on the map: itself, unless a feature draws it inside another (an owner) */
@@ -195,6 +195,9 @@ function initScene() {
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
   const sun = new THREE.PointLight(0xffffff, 2.4, 0, 0);
   scene.add(sun);
+  // the origin wears Minima's mark (the shape published at minima.global/logos), always facing the viewer
+  const mark = originMark();
+  if (mark) scene.add(mark);
   const top = new THREE.DirectionalLight(0xffffff, 0.9); top.position.set(0.3, 1, 0.4); scene.add(top);
 
   const BIG = Math.min(260, S.nodes.length);
@@ -320,9 +323,29 @@ function project(pos) {
   const T = S.three; tmp.copy(pos).project(T.camera);
   return { x: (tmp.x + 1) / 2 * stage.clientWidth, y: (1 - tmp.y) / 2 * stage.clientHeight, z: tmp.z };
 }
+const ORIGIN_MARK = 13;  // width of the origin's mark, in the map's own units
+function originMark() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.beginPath(); g.arc(128, 128, 122, 0, Math.PI * 2); g.fillStyle = '#0a1826'; g.fill();
+    g.lineWidth = 6; g.strokeStyle = '#ffffff'; g.stroke();
+    const P = [227.23, 68.46, 214.71, 123.8, 198.71, 56.93, 142.58, 34.18, 127.38, 101.14, 113.96, 22.65, 57.83, 0, 0, 255.64, 61.3, 255.64, 79.09, 177.15, 92.4, 255.64, 153.8, 255.64, 168.91, 188.68, 184.9, 255.64, 246.21, 255.64, 283.46, 91.11];
+    const k = 150 / 283.46, ox = 128 - (283.46 * k) / 2, oy = 128 - (255.64 * k) / 2;
+    g.beginPath();
+    for (let i = 0; i < P.length; i += 2) { const x = ox + P[i] * k, y = oy + P[i + 1] * k; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(ORIGIN_MARK, ORIGIN_MARK, 1); sp.position.set(0, 0, 0); sp.renderOrder = 2;
+    S.originMark = sp;
+    return sp;
+  } catch (e) { return null; }   // without it the origin stays the small body it was
+}
 function pxSize(n) {
   const T = S.three, d = T.camera.position.distanceTo(n.pos) || 1;
-  return (n.drawSize != null ? n.drawSize : n.size) * (stage.clientHeight / 2) / (Math.tan((T.camera.fov * Math.PI) / 360) * d);
+  const size = n.isOrigin && S.originMark ? Math.max(ORIGIN_MARK / 2, n.size) : (n.drawSize != null ? n.drawSize : n.size);   // the origin is as wide as its mark
+  return size * (stage.clientHeight / 2) / (Math.tan((T.camera.fov * Math.PI) / 360) * d);
 }
 function pick(x, y, reach) {
   let best = null, bestScore = Infinity;
@@ -330,7 +353,8 @@ function pick(x, y, reach) {
     if (!shown(n) || n.drawSize === 0) continue;
     if (S.focus >= 0 && n.ringIdx !== S.focus && !n.isOrigin) continue;
     const s = project(n.pos); if (s.z > 1 || s.z < -1) continue;
-    const r = pxSize(n), d = Math.hypot(s.x - x, s.y - y);
+    // the origin is as wide as its mark
+    const r = n.isOrigin && S.originMark ? Math.max(pxSize(n), (ORIGIN_MARK / 2) * (stage.clientHeight / 2) / (Math.tan((S.three.camera.fov * Math.PI) / 360) * (S.three.camera.position.distanceTo(n.pos) || 1))) : pxSize(n), d = Math.hypot(s.x - x, s.y - y);
     if (d > Math.max(r, reach)) continue;
     const score = d - r;                       // inside a big body beats near a small one
     if (score < bestScore) { bestScore = score; best = n; }
@@ -350,7 +374,11 @@ function wirePointer() {
     lastTap = { t: now, x: e.clientX, y: e.clientY };
     const b = el.getBoundingClientRect();
     const n = pick(e.clientX - b.left, e.clientY - b.top, e.pointerType === 'mouse' ? 8 : 18);
-    if (n) select(n, false); else select(null);
+    if (n) { select(n, false); return; }
+    // no body under the tap: a feature may take it (a line, for its transactions) before the selection is dropped
+    const reach = e.pointerType === 'mouse' ? 8 : 18;
+    for (const f of hooks.click) { try { if (f(e.clientX - b.left, e.clientY - b.top, reach)) return; } catch (err) { /* a feature never takes the map down */ } }
+    select(null);
   });
   el.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || e.buttons) return;
@@ -532,13 +560,10 @@ function renderPanel() {
   const lowTotal = lowCount ? units(th.belowFloorBalanceTotal || '0') : 0n;
   outCount += lowCount; outTotal += lowTotal;
   const held = S.nodes.reduce((a, n) => (n.u > 0n ? a + 1 : a), 0) + lowCount;
-  const cutLabel = S.cut === 0n ? 'No cutoff: every address with a balance is drawn' : 'Leaving out addresses that hold less than ' + fmt(S.cut, S.cut < SCALE ? DEC : 0) + ' MINIMA';
-  $('tk-cut-value').textContent = cutLabel;
   $('tk-cut-out').textContent = outCount === 0
     ? 'Left out: no address.'
     : 'Left out: ' + commas(String(outCount)) + ' addresses holding ' + fmt(outTotal) + ' MINIMA in all (' + fmtPct(share(outTotal)) + ' of the supply).'
       + (lowCount ? ' Of these, ' + commas(String(lowCount)) + ' hold less than ' + fmt(units(th.floorBalance || '0')) + ' MINIMA each: the map counts them and never draws them, whatever the cutoff.' : '');
-  $('tk-cut-reset').hidden = S.cutIdx === S.proposedIdx;
   $('tk-stat-shown').textContent = commas(String(drawnCount));
   $('tk-stat-shown-sub').textContent = 'of ' + commas(String(held)) + ' addresses with a balance';
   $('tk-stat-5').textContent = fmtPct(share(within(5)));
@@ -559,34 +584,29 @@ function renderPanel() {
     + '</td><td class="num">' + fmt(drawnTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(drawnTotal)) + '</td></tr>'
     + (outCount ? '<tr><th scope="row">Left out</th><td class="num">' + commas(String(outCount)) + '</td><td class="num">' + fmt(outTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(outTotal)) + '</td></tr>' : '');
 
-  $('tk-top').innerHTML = S.nodes.slice(0, 100).map((n, i) =>
-    '<li><button type="button" class="tk-top-btn" data-i="' + n.i + '"><span class="tk-top-rank">' + (i + 1) + '</span>'
-    + '<span class="tk-top-addr">' + esc(display(n)) + '</span>'
-    + '<span class="tk-top-ring">' + esc(ringName(n.ringIdx)) + '</span>'
-    + '<span class="tk-top-bal">' + fmt(n.u, 0) + '</span><span class="tk-top-pct">' + fmtPct(share(n.u)) + '</span></button></li>').join('');
-  fitTop();
   emit('panel');
 }
-/* the list keeps the height of ten rows; the rest is reached by scrolling inside it */
-function fitTop() {
-  const box = $('tk-top'), li = box.children;
-  if (li.length <= 10) { box.style.maxHeight = ''; return; }
-  const h = li[10].getBoundingClientRect().top - li[0].getBoundingClientRect().top;
-  if (h > 0) box.style.maxHeight = Math.ceil(h) + 'px';
-}
-window.addEventListener('resize', () => { if (S.data) fitTop(); });
-
 /* ---------- controls ---------- */
 function wire() {
   const focus = $('tk-focus');
   focus.innerHTML = '<option value="-1">All rings</option>' + Array.from({ length: S.ringCount }, (_, i) => '<option value="' + i + '">' + ringName(i) + '</option>').join('');
   focus.addEventListener('change', () => setFocus(Number(focus.value), true));
   const cut = $('tk-cut');
-  cut.max = String(CUT_STEPS.length - 1); cut.value = String(S.cutIdx);
-  cut.addEventListener('input', () => setCut(Number(cut.value)));
-  $('tk-cut-reset').addEventListener('click', () => setCut(S.proposedIdx));
+  // one setting among the others: the smallest holding drawn. Sizes under what the file carries would change nothing.
+  const floorU = units(String((S.data.threshold && S.data.threshold.floorBalance) || '0'));
+  cut.innerHTML = CUT_STEPS.map((v, i) => (i === S.proposedIdx || units(v) >= floorU ? '<option value="' + i + '">' + fmt(units(v), units(v) < SCALE ? undefined : 0) + '</option>' : '')).join('');
+  cut.value = String(S.cutIdx);
+  const onCut = () => { const i = Number(cut.value); if (i !== S.cutIdx && i >= 0 && i < CUT_STEPS.length) setCut(i); };
+  cut.addEventListener('change', onCut); cut.addEventListener('input', onCut);
   $('tk-reset').addEventListener('click', () => { select(null); setFocus(-1, true); });
   $('tk-theme').addEventListener('click', () => setTheme(S.theme === 'dark' ? 'light' : 'dark'));
+  /* "How to read this map": behind the ? button, over the map (inside the map panel, so it also shows in full screen) */
+  const how = $('tk-how'), howOpen = $('tk-how-open');
+  const showHow = (on) => { how.hidden = !on; howOpen.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) how.firstElementChild.focus(); else howOpen.focus(); };
+  howOpen.addEventListener('click', () => showHow(how.hidden));
+  $('tk-how-close').addEventListener('click', () => showHow(false));
+  how.addEventListener('click', (e) => { if (e.target === how) showHow(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !how.hidden) showHow(false); });
   $('tk-way').addEventListener('change', (e) => { S.showWay = e.target.checked; paint(); });
   $('tk-known').addEventListener('change', (e) => { S.showKnown = e.target.checked; paint(); });   // the names beside the known addresses, on or off
   /* the box can be reduced to its title: the picked address and its lines stay on the map */
@@ -639,7 +659,7 @@ function wire() {
     let hit = S.byAddr.get(q);
     if (!hit && q.length >= 2) hit = S.nodes.find((n) => nameOf(n).toLowerCase().includes(q));
     if (!hit && q.length >= 4) { const all = S.nodes.filter((n) => n.address.toLowerCase().includes(q)); if (all.length) hit = all[0]; }
-    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none now, so it has no body on the map. Turn on "Pass-through addresses" to see where it sits.'; msg.hidden = false; return; }
+    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none now, so it has no body on the map. Turn on "Pass-through" to see where it sits.'; msg.hidden = false; return; }
     if (!hit) { msg.textContent = q.length < 4 ? 'Type at least 4 characters of the address, then search again.' : 'No holder on this map matches. Check the address or the name, or paste the address whole (it starts with 0x or Mx).'; msg.hidden = false; return; }
     select(hit, true);
     stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -647,11 +667,6 @@ function wire() {
   $('tk-rings').addEventListener('click', (e) => {
     const b = e.target.closest('.tk-ring-btn'); if (!b) return;
     const i = Number(b.dataset.ring); setFocus(S.focus === i ? -1 : i, true);
-    stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  });
-  $('tk-top').addEventListener('click', (e) => {
-    const b = e.target.closest('.tk-top-btn'); if (!b) return;
-    select(S.nodes[Number(b.dataset.i)], true);
     stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   $('tk-card-links').addEventListener('click', (e) => { const b = e.target.closest('.tk-link-btn'); if (b) select(S.nodes[Number(b.dataset.i)], true); });
@@ -771,7 +786,8 @@ function watchBlocks(mapBlock) {
   /* Features: each is one file in features/, one default function that takes this object. The
      standalone preview carries them in the page (window.__tkFeatures) instead of loading files. */
   const api = {
-    THREE, S, $, root, stage, EXPLORER,
+    THREE, S, $, root, stage, EXPLORER, DATA_URL,
+    onClick: (f) => { hooks.click.push(f); },
     units, fmt, fmtPct, share, commas, esc, shortAddr, ringName, ringRadius, nameOf, display, shown,
     select, setFocus, setCut, setTheme, paint, renderPanel, viewNode, viewRing, viewAll, glide, project, pxSize, palette, css,
     money: () => ({ DEC, SCALE, SUPPLY }),

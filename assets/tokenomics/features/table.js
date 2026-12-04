@@ -1,5 +1,5 @@
-/* Feature: a sortable table of the addresses drawn, for people who prefer rows to a map.
-   Collapsed until asked, so the page pays nothing for it. At most 100 rows are in the page at a time. */
+/* Feature: the one table of the addresses drawn, largest first: sortable, searchable, saved as CSV.
+   It scrolls inside its own box. 100 rows are in the page at first, 100 more at each "Show 100 more". */
 export default function (api) {
   const S = api.S, slot = api.slot('after');
   if (!slot) return;
@@ -14,6 +14,8 @@ export default function (api) {
       '.tk-root .tk-tbl-count { margin: 0 0 8px !important; font-size: 13px !important; color: var(--tk-ink-2) !important; }',
       '.tk-root .tk-tbl-msg { margin: 0 0 10px !important; }',
       '.tk-root table.tk-tbl { table-layout: auto; }',
+      '.tk-root .tk-tbl-scroll { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--tk-ink-3) transparent; }',
+      '.tk-root .tk-tbl-scroll table.tk-tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--tk-surface); }',
       '.tk-root table.tk-tbl td.tk-tbl-addr { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
       '.tk-root table.tk-tbl tbody tr { cursor: pointer; }',
       '.tk-root table.tk-tbl tbody tr:hover { background: var(--tk-track); }',
@@ -32,6 +34,7 @@ export default function (api) {
       '  font: 500 13px/1.3 "JetBrains Mono", ui-monospace, monospace; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; box-shadow: none !important;',
       '}',
       '.tk-root table.tk-tbl td.tk-tbl-rank { color: var(--tk-ink-3); }',
+      '.tk-root table.tk-tbl th.c-steps, .tk-root table.tk-tbl td.c-steps { text-align: center; }',
       '@media (max-width: 700px) {',
       '  .tk-root table.tk-tbl .c-steps, .tk-root table.tk-tbl .c-links, .tk-root table.tk-tbl .c-seen { display: none; }',
       '  .tk-root table.tk-tbl td.tk-tbl-addr { max-width: 130px; }',
@@ -59,26 +62,24 @@ export default function (api) {
   sec.className = 'devtools-panel tk-panel tk-table-panel';
   sec.id = 'tk-table-panel';
   sec.innerHTML =
-    '<h2>All the addresses drawn</h2>'
-    + '<p>The same addresses as on the map, as rows you can sort. Pick a row to find that address on the map.</p>'
-    + '<button type="button" class="tk-btn" id="tk-table-toggle" aria-expanded="false" aria-controls="tk-table-body">Show the table</button>'
-    + '<div id="tk-table-body" hidden>'
+    '<h2>The addresses</h2>'
+    + '<div id="tk-table-body">'
     + '<div class="tk-tbl-bar">'
-    + '<input class="tk-input" id="tk-table-filter" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Filter by address or name" aria-label="Filter the table by address or name">'
-    + '<button type="button" class="tk-btn" id="tk-table-csv">Copy as CSV</button>'
+    + '<input class="tk-input" id="tk-table-filter" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Search by address or name" aria-label="Search the table by address or name">'
+    + '<button type="button" class="tk-btn" id="tk-table-csv">Save as CSV</button>'
     + '</div>'
     + '<p class="tk-msg tk-tbl-msg" id="tk-table-msg" role="status" hidden></p>'
     + '<p class="tk-tbl-count" id="tk-table-count" aria-live="polite"></p>'
-    + '<div class="tk-table-wrap"><table class="tk-table tk-tbl" id="tk-table"><thead><tr id="tk-table-head"></tr></thead><tbody id="tk-table-rows"></tbody></table></div>'
+    + '<div class="tk-table-wrap tk-tbl-scroll" id="tk-table-scroll" tabindex="0" aria-label="The addresses, scroll for more"><table class="tk-table tk-tbl" id="tk-table"><thead><tr id="tk-table-head"></tr></thead><tbody id="tk-table-rows"></tbody></table></div>'
     + '<div class="tk-card-actions" style="margin-top:10px"><button type="button" class="tk-btn" id="tk-table-more" hidden>Show 100 more</button></div>'
     + '</div>';
   slot.appendChild(sec);
 
   const $ = (id) => document.getElementById(id);
-  const toggle = $('tk-table-toggle'), body = $('tk-table-body'), head = $('tk-table-head'), rowsEl = $('tk-table-rows');
+  const head = $('tk-table-head'), rowsEl = $('tk-table-rows');
   const countEl = $('tk-table-count'), moreBtn = $('tk-table-more'), filterEl = $('tk-table-filter'), msg = $('tk-table-msg');
 
-  let open = false, sortKey = 'u', sortDir = -1, query = '', limit = PAGE, list = [], timer = 0;
+  let open = true, sortKey = 'u', sortDir = -1, query = '', limit = PAGE, list = [], timer = 0;
 
   head.innerHTML = COLS.map((c) =>
     '<th scope="col" class="' + c.c + '" data-k="' + c.k + '"><button type="button" class="tk-tbl-sort" data-k="' + c.k + '">' + api.esc(c.h) + '<span aria-hidden="true" class="tk-tbl-arrow"></span></button></th>').join('');
@@ -128,20 +129,12 @@ export default function (api) {
     }).join('');
     const total = list.length;
     countEl.textContent = total === 0
-      ? (query.trim() ? 'No address matches. Clear the filter to see them all.' : 'No address is drawn. Lower the cutoff on the map to draw more.')
-      : 'Showing ' + api.commas(String(part.length)) + ' of ' + api.commas(String(total)) + ' addresses' + (query.trim() ? ' that match the filter' : ' drawn') + '.';
+      ? (query.trim() ? 'No address matches. Clear the search to see them all.' : 'No address is drawn. Choose a smaller holding in the settings above the map to draw more.')
+      : 'Showing ' + api.commas(String(part.length)) + ' of ' + api.commas(String(total)) + ' addresses' + (query.trim() ? ' that match the search' : ' drawn') + '.';
     moreBtn.hidden = total <= limit;
   }
 
   function rebuild() { buildList(); markHead(); drawRows(); }
-
-  toggle.addEventListener('click', () => {
-    open = !open;
-    body.hidden = !open;
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggle.textContent = open ? 'Hide the table' : 'Show the table';
-    if (open) { limit = PAGE; rebuild(); } else { rowsEl.innerHTML = ''; list = []; }
-  });
 
   head.addEventListener('click', (e) => {
     const b = e.target.closest('button.tk-tbl-sort'); if (!b) return;
@@ -164,25 +157,30 @@ export default function (api) {
     if (api.stage) api.stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
-  /* CSV: for the rows drawn (all that match the filter, not only the 100 in view), to the clipboard only */
+  /* CSV: every row of the table as it stands (the search and the sort applied, not only the rows in view), saved as a file */
+  const NL = String.fromCharCode(10), CR = String.fromCharCode(13), TAB = String.fromCharCode(9);
   function csvCell(v) {
     let s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // a name must never run as a spreadsheet formula
-    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    if ('=+-@'.includes(s.charAt(0)) && s !== '' || s.charAt(0) === TAB || s.charAt(0) === CR) s = "'" + s;   // a name must never run as a spreadsheet formula
+    return s.includes('"') || s.includes(',') || s.includes(NL) || s.includes(CR) ? '"' + s.split('"').join('""') + '"' : s;
   }
-  $('tk-table-csv').addEventListener('click', async () => {
+  $('tk-table-csv').addEventListener('click', () => {
     msg.hidden = true;
-    if (!list.length) { msg.textContent = 'There are no rows to copy. Clear the filter or lower the cutoff on the map first.'; msg.hidden = false; return; }
-    const lines = ['address,name,ring,steps,balance,share_percent'];
+    if (!list.length) { msg.textContent = 'There are no rows to save. Clear the search or choose a smaller holding in the settings above the map first.'; msg.hidden = false; return; }
+    const lines = ['rank,address,name,ring,steps,balance,share_percent,links,first_seen'];
     for (const n of list) {
-      lines.push([n.address, api.nameOf(n), n.ringIdx === 21 ? '20+' : n.ringIdx, n.hops,
-        n.balance != null ? n.balance : api.fmt(n.u, api.money().DEC), api.share(n.u).toFixed(8)].map(csvCell).join(','));
+      lines.push([n.i + 1, n.address, api.nameOf(n), n.ringIdx === 21 ? '20+' : n.ringIdx, n.hops,
+        n.balance != null ? n.balance : api.fmt(n.u, api.money().DEC), api.share(n.u).toFixed(8), n.links.length, n.firstSeen || ''].map(csvCell).join(','));
     }
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      msg.textContent = 'Copied ' + api.commas(String(list.length)) + ' rows. Paste them into a spreadsheet.';
+      const url = URL.createObjectURL(new Blob([lines.join(CR + NL) + CR + NL], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'minima-addresses-block-' + (S.data && S.data.asOfBlock != null ? S.data.asOfBlock : 'map') + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      msg.textContent = 'Saved ' + api.commas(String(list.length)) + ' rows as ' + a.download + '. Look in your downloads.';
     } catch (e) {
-      msg.textContent = 'Your browser did not allow copying. Allow clipboard access for this page, then press "Copy as CSV" again.';
+      msg.textContent = 'Your browser did not save the file. Try again, or open the page in another browser.';
     }
     msg.hidden = false;
   });
@@ -194,5 +192,5 @@ export default function (api) {
     if (S.selected >= 0) { const tr = rowsEl.querySelector('tr[data-i="' + S.selected + '"]'); if (tr) tr.classList.add('is-on'); }
   });
 
-  markHead();
+  rebuild();
 }
