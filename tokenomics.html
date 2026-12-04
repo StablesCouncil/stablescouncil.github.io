@@ -159,8 +159,14 @@
                     <div class="tk-meta">
                         <button type="button" class="tk-mark-btn" id="tk-sim-mark" aria-controls="tk-sim-note" hidden><i aria-hidden="true">!</i>Simulated data</button>
                         <span><strong id="tk-source">Loading the map</strong></span>
-                        <span>Updated <strong id="tk-updated">…</strong></span>
-                        <label class="tk-check"><input type="checkbox" id="tk-way" role="switch"> Show pass-through addresses</label>
+                        <span class="tk-info">
+                        <span id="tk-updated-wrap">Updated <strong id="tk-updated">…</strong></span>
+                        <span class="tk-blocks" id="tk-blocks" aria-live="polite" hidden>
+                            <span>Block live: <strong id="tk-block-live"></strong> <i aria-hidden="true">·</i></span>
+                            <span>DB: <strong id="tk-block-db"></strong> <em id="tk-block-behind" title="Blocks the database is behind the network" hidden></em></span>
+                        </span>
+                        </span>
+                        <label class="tk-check"><input type="checkbox" id="tk-way" role="switch"> Pass-through addresses</label>
                         <label class="tk-check"><input type="checkbox" id="tk-known" role="switch" checked> Known addresses</label>
                         <div class="tk-slot" id="tk-slot-meta"></div>
                         <div class="tk-note" id="tk-sim-note" role="dialog" aria-label="About the simulated data" hidden>
@@ -240,7 +246,6 @@
                     <h2>The wrap-up</h2>
                     <div class="tk-stats">
                         <div class="tk-stat"><b id="tk-stat-shown">…</b><span>addresses drawn</span><span id="tk-stat-shown-sub"></span></div>
-                        <div class="tk-stat"><b id="tk-stat-3">…</b><span>of the supply sits within 3 steps of the origin</span></div>
                         <div class="tk-stat"><b id="tk-stat-5">…</b><span>of the supply sits within 5 steps of the origin</span></div>
                         <div class="tk-stat"><b id="tk-stat-top">…</b><span>of the supply is held by the 10 largest addresses</span></div>
                     </div>
@@ -264,8 +269,8 @@
                         </table>
                     </div>
 
-                    <h3>The 10 largest addresses</h3>
-                    <ol class="tk-top" id="tk-top"></ol>
+                    <h3>The 100 largest addresses</h3>
+                    <ol class="tk-top tk-top--scroll" id="tk-top" tabindex="0" aria-label="The 100 largest addresses, scroll for more"></ol>
                     <div class="tk-slot" id="tk-slot-analysis"></div>
                 </div>
 

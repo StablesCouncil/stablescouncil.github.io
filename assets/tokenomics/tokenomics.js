@@ -109,9 +109,10 @@ function prepare(data) {
   S.nodes = everything.filter((n) => !n.waypoint).sort((a, b) => (a.u < b.u ? 1 : a.u > b.u ? -1 : 0));
   S.nodes.forEach((n, i) => { n.i = i; });
   S.way = everything.filter((n) => n.waypoint);
-  // the opening view holds the rings that have addresses, plus two; the further rings stay a zoom away
-  const far = everything.reduce((m, n) => Math.max(m, n.ringIdx || 0), 5);
-  S.homeR = Math.min(225, ringRadius(Math.min(21, far + 2)) + 12);
+  // rings are drawn, listed and offered only as far as the furthest one that holds an address
+  const far = everything.reduce((m, n) => Math.max(m, n.ringIdx || 0), 1);
+  S.ringCount = Math.min(RING_COUNT, far + 1);
+  S.homeR = Math.min(225, ringRadius(far) + 14);
   HOME_TARGET.z = 34 * S.homeR / 225;
   const want = String(data.threshold && data.threshold.minBalance != null ? data.threshold.minBalance : '0');
   let idx = CUT_STEPS.findIndex((s) => units(s) === units(want));
@@ -204,7 +205,7 @@ function initScene() {
   scene.add(big, small);
 
   const orbits = [];
-  for (let i = 1; i < RING_COUNT; i++) {
+  for (let i = 1; i < S.ringCount; i++) {
     const pts = [];
     for (let a = 0; a <= 160; a++) pts.push(new THREE.Vector3(Math.cos((a / 160) * Math.PI * 2) * ringRadius(i), 0, Math.sin((a / 160) * Math.PI * 2) * ringRadius(i)));
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ transparent: true }));
@@ -374,7 +375,7 @@ function wirePointer() {
 function placeOverlays() {
   const T = S.three, box = $('tk-ring-labels');
   if (!box.childElementCount) {
-    for (let i = 1; i < RING_COUNT; i++) {
+    for (let i = 1; i < S.ringCount; i++) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tk-ring-label'; b.textContent = i === 21 ? '20+' : String(i);
       b.setAttribute('aria-label', 'Focus ' + ringName(i).toLowerCase());
@@ -519,7 +520,7 @@ function setTheme(t) {
 
 /* ---------- the wrap-up panel ---------- */
 function renderPanel() {
-  const rings = Array.from({ length: RING_COUNT }, () => ({ count: 0, total: 0n }));
+  const rings = Array.from({ length: S.ringCount }, () => ({ count: 0, total: 0n }));
   let outCount = 0, outTotal = 0n, drawnCount = 0, drawnTotal = 0n;
   const within = (h) => S.nodes.reduce((a, n) => (shown(n) && n.hops <= h ? a + n.u : a), 0n);
   for (const n of S.nodes) {
@@ -540,7 +541,6 @@ function renderPanel() {
   $('tk-cut-reset').hidden = S.cutIdx === S.proposedIdx;
   $('tk-stat-shown').textContent = commas(String(drawnCount));
   $('tk-stat-shown-sub').textContent = 'of ' + commas(String(held)) + ' addresses with a balance';
-  $('tk-stat-3').textContent = fmtPct(share(within(3)));
   $('tk-stat-5').textContent = fmtPct(share(within(5)));
   let top = 0n, c = 0; for (const n of S.nodes) { if (c++ >= 10) break; top += n.u; }
   $('tk-stat-top').textContent = fmtPct(share(top));
@@ -559,18 +559,27 @@ function renderPanel() {
     + '</td><td class="num">' + fmt(drawnTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(drawnTotal)) + '</td></tr>'
     + (outCount ? '<tr><th scope="row">Left out</th><td class="num">' + commas(String(outCount)) + '</td><td class="num">' + fmt(outTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(outTotal)) + '</td></tr>' : '');
 
-  $('tk-top').innerHTML = S.nodes.slice(0, 10).map((n, i) =>
+  $('tk-top').innerHTML = S.nodes.slice(0, 100).map((n, i) =>
     '<li><button type="button" class="tk-top-btn" data-i="' + n.i + '"><span class="tk-top-rank">' + (i + 1) + '</span>'
     + '<span class="tk-top-addr">' + esc(display(n)) + '</span>'
     + '<span class="tk-top-ring">' + esc(ringName(n.ringIdx)) + '</span>'
     + '<span class="tk-top-bal">' + fmt(n.u, 0) + '</span><span class="tk-top-pct">' + fmtPct(share(n.u)) + '</span></button></li>').join('');
+  fitTop();
   emit('panel');
 }
+/* the list keeps the height of ten rows; the rest is reached by scrolling inside it */
+function fitTop() {
+  const box = $('tk-top'), li = box.children;
+  if (li.length <= 10) { box.style.maxHeight = ''; return; }
+  const h = li[10].getBoundingClientRect().top - li[0].getBoundingClientRect().top;
+  if (h > 0) box.style.maxHeight = Math.ceil(h) + 'px';
+}
+window.addEventListener('resize', () => { if (S.data) fitTop(); });
 
 /* ---------- controls ---------- */
 function wire() {
   const focus = $('tk-focus');
-  focus.innerHTML = '<option value="-1">All rings</option>' + Array.from({ length: RING_COUNT }, (_, i) => '<option value="' + i + '">' + ringName(i) + '</option>').join('');
+  focus.innerHTML = '<option value="-1">All rings</option>' + Array.from({ length: S.ringCount }, (_, i) => '<option value="' + i + '">' + ringName(i) + '</option>').join('');
   focus.addEventListener('change', () => setFocus(Number(focus.value), true));
   const cut = $('tk-cut');
   cut.max = String(CUT_STEPS.length - 1); cut.value = String(S.cutIdx);
@@ -630,7 +639,7 @@ function wire() {
     let hit = S.byAddr.get(q);
     if (!hit && q.length >= 2) hit = S.nodes.find((n) => nameOf(n).toLowerCase().includes(q));
     if (!hit && q.length >= 4) { const all = S.nodes.filter((n) => n.address.toLowerCase().includes(q)); if (all.length) hit = all[0]; }
-    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none now, so it has no body on the map. Turn on "Show pass-through addresses" to see where it sits.'; msg.hidden = false; return; }
+    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none now, so it has no body on the map. Turn on "Pass-through addresses" to see where it sits.'; msg.hidden = false; return; }
     if (!hit) { msg.textContent = q.length < 4 ? 'Type at least 4 characters of the address, then search again.' : 'No holder on this map matches. Check the address or the name, or paste the address whole (it starts with 0x or Mx).'; msg.hidden = false; return; }
     select(hit, true);
     stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -690,6 +699,36 @@ function fail(text, withReload) {
   box.hidden = false;
 }
 
+/* ---------- where the network, the archive and the map each stand ----------
+   The same reading Onchain Watch shows. The map's own block comes from its data file; the other two
+   from the Council's archive service, read again every minute. If that service does not answer, the
+   line is not shown. The block of the map's own figures is the tooltip of the update date. */
+const BLOCKS_URL = (typeof window.STABLES_MINIMA_HOLDINGS_API === 'string' && window.STABLES_MINIMA_HOLDINGS_API.trim()
+  ? window.STABLES_MINIMA_HOLDINGS_API.replace(/\/$/, '') : 'https://agent.stablescouncil.org') + '/api/devtools/archive-meta';
+function watchBlocks(mapBlock) {
+  // the same line as Onchain Watch: the network's block, the database's block, and how far behind it is
+  $('tk-updated-wrap').title = 'Figures as of block ' + commas(String(mapBlock));
+  const read = async () => {
+    if (document.hidden) return;
+    try {
+      const r = await fetch(BLOCKS_URL, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      const db = d.block_db != null ? Number(d.block_db) : d.latest_block != null ? Number(d.latest_block) : NaN;
+      const live = d.block_live != null ? Number(d.block_live) : db;
+      if (!(db > 0)) throw new Error('no block');
+      $('tk-block-live').textContent = String(live);
+      $('tk-block-db').textContent = String(db);
+      const behind = d.block_behind != null && !isNaN(Number(d.block_behind)) ? Number(d.block_behind) : live - db, el = $('tk-block-behind');
+      el.hidden = false; el.textContent = (behind > 0 ? '-' : behind < 0 ? '+' : '') + Math.abs(behind).toLocaleString('en-GB');
+      $('tk-blocks').hidden = false;
+      S.blocks = { live, db, map: mapBlock };
+    } catch (e) { /* the line stays as it was; the next reading tries again */ }
+  };
+  read(); setInterval(read, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) read(); });
+}
+
 /* ---------- start ---------- */
 (async function start() {
   try { const t = localStorage.getItem('stables_tokenomics_theme'); if (t === 'light' || t === 'dark') { S.theme = t; root.dataset.tkTheme = t; } } catch (e) {}
@@ -697,7 +736,7 @@ function fail(text, withReload) {
   $('tk-problem-reload').addEventListener('click', () => location.reload());
   let data;
   try {
-    const r = await fetch(DATA_URL, { headers: { Accept: 'application/json' } });
+    const r = await fetch(DATA_URL, { headers: { Accept: 'application/json' }, cache: 'no-cache' });   // always the newest figures published
     if (!r.ok) throw new Error('HTTP ' + r.status);
     data = await r.json();
   } catch (e) {
@@ -711,9 +750,10 @@ function fail(text, withReload) {
   prepare(data);
   const sim = data.source !== 'archive';
   $('tk-sim-mark').hidden = !sim;
-  $('tk-source').parentElement.hidden = sim;
-  $('tk-source').textContent = sim ? '' :'From the Council\'s archive of the Minima network';
-  $('tk-updated').textContent = new Date(data.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('tk-source').parentElement.hidden = true;   // once loaded, the line is left to the settings; the source is named in the method text below
+  $('tk-source').textContent = '';
+  $('tk-updated').textContent = new Date(data.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });   // the same day as the replay line, wherever the reader is
+  if (!sim && data.asOfBlock != null) watchBlocks(Number(data.asOfBlock));
   const lost = data.unreached && Number(data.unreached.addressCount) > 0 ? data.unreached : null;
   $('tk-method').textContent = ((data.threshold && data.threshold.method) || '')
     + (data.note ? ' ' + data.note : '')

@@ -46,6 +46,10 @@ Points worth knowing (settled 2026-12-03):
    into `nodes` followed by `waypoints` (index `nodes.length` is the first waypoint). A link never joins rings
    more than one apart. The page draws the links of the address that is picked. If `links` is absent the page
    falls back to `parentAddress` alone.
+   **`recent`** (optional): `{ "days": 90, "until": "<time of the newest row read>", "links": [[i, [day, moved,
+   firstToSecond, ...]], ...] }`. For each link that moved in the last `days` days, `i` is its place in `links`
+   and the list holds, per day (0 = the 24 hours ending at `until`), the Minima moved and the part sent by the
+   link's first address to its second. The page uses it for the "Lines over" selector.
 6. **`names`** (optional): names carried by the file. The sample uses it for a few invented examples. On real
    data the names come from the community list (`/github/community-addresses.json`, the one Onchain Watch
    uses) and from the viewer's own saved names (browser storage, shared with Onchain Watch); addresses are

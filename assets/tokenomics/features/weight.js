@@ -32,10 +32,32 @@ export default function (api) {
     const f = parseFloat(l[2]);
     if (f > fileMax) fileMax = f;
   });
+  /* ---- the last days: when the data says what moved on each recent day, the lines can be kept to a stretch ---- */
+  const rec = S.data.recent && Array.isArray(S.data.recent.links) && Number(S.data.recent.days) > 0 ? S.data.recent : null;
+  const recentOf = new Map();            // the link's key -> [day, moved, of which lower index to higher, ...]
+  if (rec) rec.links.forEach((x) => {
+    const l = raw[x[0]]; if (!Array.isArray(l) || !Array.isArray(x[1])) return;
+    const a = Number(l[0]), b = Number(l[1]);
+    if (a >= 0 && b >= 0 && a < N && b < N && a !== b) recentOf.set(Math.min(a, b) * N + Math.max(a, b), { flat: x[1], firstIsLow: a < b });
+  });
+  let win = 0;                           // 0: all time; otherwise the number of last days counted
+  const winCache = new Map();
+  function inWindow(key) {               // [moved, lower to higher] over the stretch, or null when nothing moved in it
+    const r = recentOf.get(key); if (!r) return null;
+    const ck = key + ':' + win; if (winCache.has(ck)) return winCache.get(ck);
+    let u = 0n, d = 0n;
+    try {
+      for (let i = 0; i + 2 < r.flat.length; i += 3) if (Number(r.flat[i]) < win) { const t = api.units(String(r.flat[i + 1])), f = api.units(String(r.flat[i + 2])); u += t; d += r.firstIsLow ? f : t - f; }
+    } catch (e) { u = 0n; d = 0n; }
+    const out = u > 0n ? [u, d] : null;
+    winCache.set(ck, out); return out;
+  }
   function amountOf(x, y) {              // whole units (BigInt), or null when the link has no amount
     const a = idxOf.get(x), b = idxOf.get(y);
     if (a == null || b == null) return null;
-    const s = amounts.get(Math.min(a, b) * N + Math.max(a, b));
+    const key = Math.min(a, b) * N + Math.max(a, b);
+    if (win) { const w = inWindow(key); return w ? w[0] : null; }
+    const s = amounts.get(key);
     if (s == null) return null;
     try { return api.units(s[0]); } catch (e) { return null; }
   }
@@ -43,7 +65,9 @@ export default function (api) {
   function flows(x, y) {
     const a = idxOf.get(x), b = idxOf.get(y);
     if (a == null || b == null) return null;
-    const s = amounts.get(Math.min(a, b) * N + Math.max(a, b));
+    const key = Math.min(a, b) * N + Math.max(a, b);
+    if (win) { const w = inWindow(key); if (!w) return null; const sent = a < b ? w[1] : w[0] - w[1]; return { sent, received: w[0] - sent }; }
+    const s = amounts.get(key);
     if (s == null || (s[1] == null && s[2] == null)) return null;
     try {
       const total = api.units(s[0]);
@@ -52,6 +76,7 @@ export default function (api) {
       return { sent, received: total - sent };
     } catch (e) { return null; }
   }
+  const stretch = () => (win === 1 ? 'the last 24 hours' : 'the last ' + win + ' days');
   const IN = new THREE.Color('#4ade80'), OUT = new THREE.Color('#fbbf24');   // coming in, going out
   const hasWays = raw.some((l) => Array.isArray(l) && l[3] != null);
   const show = { in: true, out: true };   // the two switches: lines coming in, lines going out
@@ -104,6 +129,7 @@ export default function (api) {
       if (!(o.waypoint ? S.showWay : (api.shown(o) && o.drawSize !== 0))) return;   // only an end that is drawn
       const u = amountOf(sel, o);
       const fl = flows(sel, o);
+      if (win && !fl) { cut += 1; return; }   // nothing moved on this link in the stretch chosen
       if (!fl) { segs.push({ o, f: u == null ? 0 : toFloat(u), px: MIN_PX, way: 0 }); return; }
       // a line is drawn for each direction that is switched on; where both are, it takes the larger
       const rin = show.in ? fl.received : 0n, rout = show.out ? fl.sent : 0n;
@@ -149,6 +175,7 @@ export default function (api) {
       '.tk-root .tk-wt-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--tk-ink-2); }',
       '.tk-root .tk-wt-card .tk-card-links { margin-bottom: 0; max-height: none; }',
       '.d028-page .tk-root button.tk-link-btn:not(.agent-fab):disabled { color: var(--tk-ink-2) !important; cursor: default; }',
+      '.tk-root label.tk-flow-win { gap: 8px; } .tk-root label.tk-flow-win select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }',
       '@media (max-width: 700px) { .tk-root .tk-wt-card { margin-top: 10px; padding-top: 10px; } }',
     ].join('\n');
     document.head.appendChild(st);
@@ -164,6 +191,17 @@ export default function (api) {
       inp.addEventListener('change', () => { show[x[0]] = inp.checked; api.paint(); });
       metaSlot.appendChild(lab);
     });
+  }
+  /* the stretch of time the lines cover */
+  if (metaSlot && rec && !document.getElementById('tk-flow-win')) {
+    const lab = document.createElement('label'); lab.className = 'tk-check tk-flow-win';
+    const sel = document.createElement('select'); sel.className = 'tk-select'; sel.id = 'tk-flow-win';
+    const max = Math.floor(Number(rec.days));
+    sel.innerHTML = '<option value="0">all time</option>' + [1, 2, 3, 5, 7, 14, 30, 60, 90].filter((d) => d <= max)
+      .map((d) => '<option value="' + d + '">' + (d === 1 ? 'last 24 hours' : 'last ' + d + ' days') + '</option>').join('');
+    lab.append(document.createTextNode('Lines'), sel);
+    sel.addEventListener('change', () => { win = Number(sel.value) || 0; api.paint(); renderCard(S.selected >= 0 ? S.nodes[S.selected] : null); });
+    metaSlot.appendChild(lab);
   }
   const cardSlot = api.slot('card');
   let box = null;
@@ -194,15 +232,18 @@ export default function (api) {
       if (fl) { directed = true; tin += fl.received; tout += fl.sent; }
       rows.push({ o, u, received: fl ? fl.received : 0n, sent: fl ? fl.sent : 0n });
     });
+    const over = win ? ' in ' + stretch() : '';
+    const until = win && rec && rec.until ? ' Counted up to ' + new Date(rec.until).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : '';
+    if (!rows.length && win && n) { box.innerHTML = '<p>Nothing moved between this address and the addresses on the map in ' + stretch() + '.' + until + '</p>'; box.hidden = false; return; }
     if (!rows.length) { box.hidden = true; box.textContent = ''; return; }
     const by = (k) => rows.filter((r) => r[k] > 0n).sort((a, b) => (a[k] < b[k] ? 1 : a[k] > b[k] ? -1 : 0));
     if (directed) {
       const ins = by('received'), outs = by('sent');
-      box.innerHTML = '<h4><i class="tk-wt-dot" style="background:#4ade80"></i>Received from ' + ins.length + (ins.length === 1 ? ' address' : ' addresses') + ': ' + api.fmt(tin, 0) + '</h4>'
+      box.innerHTML = '<h4><i class="tk-wt-dot" style="background:#4ade80"></i>Received from ' + ins.length + (ins.length === 1 ? ' address' : ' addresses') + over + ': ' + api.fmt(tin, 0) + '</h4>'
         + (ins.length ? listOf(ins, 'received') : '<p>Nothing received from an address on the map.</p>')
-        + '<h4 id="tk-weight-out"><i class="tk-wt-dot" style="background:#fbbf24"></i>Sent to ' + outs.length + (outs.length === 1 ? ' address' : ' addresses') + ': ' + api.fmt(tout, 0) + '</h4>'
+        + '<h4 id="tk-weight-out"><i class="tk-wt-dot" style="background:#fbbf24"></i>Sent to ' + outs.length + (outs.length === 1 ? ' address' : ' addresses') + over + ': ' + api.fmt(tout, 0) + '</h4>'
         + (outs.length ? listOf(outs, 'sent') : '<p>Nothing sent to an address on the map.</p>')
-        + '<p>MINIMA moved with the addresses on the map, the five largest each way. A green line comes in to this address, an amber line goes out of it; where both happened the line takes the larger. A thicker line means more moved.</p>';
+        + '<p>MINIMA moved with the addresses on the map, the five largest each way. A green line comes in to this address, an amber line goes out of it; where both happened the line takes the larger. A thicker line means more moved.' + until + '</p>';
     } else {
       rows.sort((a, b) => (a.u < b.u ? 1 : a.u > b.u ? -1 : 0));
       box.innerHTML = '<h4>Most Minima moved with:</h4>' + listOf(rows, 'u').replace('<ul class="tk-card-links">', '<ul class="tk-card-links" id="tk-weight-list">')

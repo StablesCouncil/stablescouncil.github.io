@@ -21,7 +21,8 @@ export default function (api) {
   if (!delta.size) return;
 
   const date = new Date(prevAt);
-  const when = isNaN(date.getTime()) ? 'the last update' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const when = isNaN(date.getTime()) ? 'the last update' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const whenShort = isNaN(date.getTime()) ? 'the last update' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const abs = (x) => (x < 0n ? -x : x);
   const count = (k, one, many) => api.commas(String(k)) + ' ' + (k === 1 ? one : many);
   function phrase(x) {       // the change in words, with the amount
@@ -74,7 +75,7 @@ export default function (api) {
   const input = document.createElement('input');
   input.type = 'checkbox'; input.id = 'tk-changes-switch';
   wrap.appendChild(input);
-  wrap.appendChild(document.createTextNode(' Show changes since ' + when));
+  wrap.appendChild(document.createTextNode(' Changes since ' + whenShort));
   meta.appendChild(wrap);
   const legend = document.createElement('span');
   legend.className = 'tk-chg-legend'; legend.id = 'tk-changes-legend'; legend.hidden = true;
