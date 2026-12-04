@@ -740,7 +740,22 @@ const LIVE = { url: 'https://agent.stablescouncil.org/test-dashboard', every: 60
 // pair, trades in 24 hours, last price, last trade (time and block) and open orders, and the time of the figures.
 // Token ids and the rest of the answer are ignored.
 const RAPIDS = { url: 'https://rapids.minimabay.org/api/venue' };
+// Read once when the page opens (they change rarely): the Council's notices file on the site (only each notice's date)
+// and Minima Bay's public release list (only the newest release's version and date, never who made it or its files).
+const NOTICES = { url: 'https://stablescouncil.org/council-notices.json' };
+const BAY = { url: 'https://api.github.com/repos/minima-bay/the-bay/releases?per_page=10' };
+// The private preview cannot reach any outside read: it carries saved sample figures, and every Now section says so.
+const SAMPLE = window.STABLES_ECOSYSTEM_SAMPLE || null;
+const SAMPLE_NOTE = SAMPLE ? ' Sample figures, to review the layout.' : '';
+async function getJson(url, key) {
+  if (SAMPLE) { if (SAMPLE[key] == null) throw new Error('no sample'); return SAMPLE[key]; }
+  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
 const EXPLORER_TX = 'https://explorer.minima.global/search?q=';
+const DAY = /^\d{4}-\d{2}-\d{2}/;
+const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function ago(t) {
   const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
   if (!Number.isFinite(m)) return '';
@@ -766,7 +781,26 @@ function readLive(j) {
     if (num(cg.payouts_sealed) != null) rows.push({ label: 'Payouts sealed', text: fmt(cg.payouts_sealed) });
     if (num(cg.requests_open) != null) rows.push({ label: 'Requests open', text: fmt(cg.requests_open) });
     if (rows.length) out.set('card-vault', rows);
+    // approver and guardian seats: what the network already shows to anyone, for the group. Each seat by its number
+    // waits for a per-seat field in the record; the record's list of signing keys is never read.
+    const gen = /^R2T\d{1,3}$/.test(cg.generation) ? ' (' + cg.generation + ')' : '';
+    const aa = j.card.approver_activity, ar = [];
+    if (aa && aa.generation === cg.generation && num(aa.seals) != null) ar.push({ label: 'Seals signed so far' + gen, text: fmt(aa.seals) });
+    if (seal) ar.push(evRow('Last seal signed', seal));
+    if (ar.length) out.set('approvers', ar);
+    if (num(cg.guardian_acts) != null) out.set('guardians', [{ label: 'Acts so far' + gen, text: fmt(cg.guardian_acts) }]);
   }
+  const cc = j.card && j.card.counts, cr = [];
+  if (cc && num(cc.adds) != null) cr.push({ label: 'Adds so far', text: fmt(cc.adds) });
+  if (cc && num(cc.removes) != null) cr.push({ label: 'Removes so far', text: fmt(cc.removes) });
+  if (cc && num(cc.refunds) != null) cr.push({ label: 'Refunds so far', text: fmt(cc.refunds) });
+  if (cr.length) out.set('card', cr);
+  if (num(j.block) != null) out.set('minima-network', [{ label: 'Current block', text: fmt(j.block) }]);
+  const wr = [];
+  if (num(j.block) != null) wr.push({ label: 'Network block', text: fmt(j.block) });
+  if (num(j.archive_block) != null) wr.push({ label: 'History read to', text: 'block ' + fmt(j.archive_block) + (at({ t: j.archive_time }) ? ' · ' + ago(j.archive_time) : '') });
+  if (num(j.archive_behind) != null) wr.push({ label: 'Behind the network', text: fmt(j.archive_behind) + (j.archive_behind === 1 ? ' block' : ' blocks') });
+  if (wr.length) out.set('onchain-watch', wr);
   const claims = (Array.isArray(j.activity) ? j.activity : []).filter((e) => e && e.type === 'faucet' && at(e)).sort((a, b) => new Date(b.t) - new Date(a.t));
   const fr = [];
   if (claims[0]) fr.push(evRow('Last claim', claims[0]));
@@ -803,31 +837,46 @@ function readRapids(j) {
   out.set('the-rapids', rows);
   return out;
 }
-function liveHtml(n) {
-  if (n.id === 'the-rapids') return rapidsHtml();
-  const rows = S.live && S.live.states.get(n.id);
-  if (!rows) return '';
+function readNotices(j) {
+  if (!Array.isArray(j)) return null;
+  const days = j.map((x) => x && typeof x.date === 'string' && DAY.test(x.date) && Number.isFinite(new Date(x.date.slice(0, 10)).getTime()) ? x.date.slice(0, 10) : null).filter(Boolean).sort();
+  const rows = [{ label: 'Notices so far', text: fmt(j.length) }];
+  if (days.length) rows.push({ label: 'Latest notice', text: day(days[days.length - 1]) });
+  return rows;
+}
+const VERSION = /^v?\d[0-9A-Za-z.-]{0,23}$/;
+function readBay(j) {
+  if (!Array.isArray(j)) return null;
+  const r = j.find((x) => x && x.draft === false && x.prerelease === false && typeof x.tag_name === 'string' && VERSION.test(x.tag_name));
+  if (!r) return [{ label: 'Latest released version', text: 'none released yet' }];
+  const rows = [{ label: 'Latest released version', text: r.tag_name.replace(/^v/, '') }];
+  if (typeof r.published_at === 'string' && Number.isFinite(new Date(r.published_at).getTime())) rows.push({ label: 'Released', text: day(r.published_at) + ' · ' + ago(r.published_at) });
+  return rows;
+}
+function nowHtml(rows, src) {
   return '<div class="ec-now"><h4>Now</h4><dl>' + rows.map((r) => '<dt>' + esc(r.label) + '</dt><dd>' + esc(r.text)
     + (r.tx ? ' <a href="' + EXPLORER_TX + esc(r.tx) + '" target="_blank" rel="noopener noreferrer">see it in the explorer</a>' : '') + '</dd>').join('')
-    + '</dl><p class="ec-now-src">From the Council\'s public record' + (S.live.block != null ? ', block ' + fmt(S.live.block) : '') + ', read ' + ago(S.live.readAt) + '.</p></div>';
+    + '</dl><p class="ec-now-src">' + esc(src + '.' + SAMPLE_NOTE) + '</p></div>';
 }
-function rapidsHtml() {
-  const rows = S.rapids && S.rapids.states.get('the-rapids');
-  if (!rows) return '';
-  return '<div class="ec-now"><h4>Now</h4><dl>' + rows.map((r) => '<dt>' + esc(r.label) + '</dt><dd>' + esc(r.text) + '</dd>').join('')
-    + "</dl><p class=\"ec-now-src\">From Minima Bay's public figures for The Rapids" + (S.rapids.at ? ', as of ' + ago(S.rapids.at) : '') + '.</p></div>';
+function liveHtml(n) {
+  if (n.id === 'the-rapids') {
+    const rows = S.rapids && S.rapids.states.get('the-rapids');
+    return rows ? nowHtml(rows, "From Minima Bay's public figures for The Rapids" + (S.rapids.at ? ', as of ' + ago(S.rapids.at) : '')) : '';
+  }
+  if (n.id === 'council-notices') return S.notices ? nowHtml(S.notices.rows, "From the Council's notices file, read " + ago(S.notices.readAt)) : '';
+  if (n.id === 'minima-bay') return S.bay ? nowHtml(S.bay.rows, "From Minima Bay's public release list, read " + ago(S.bay.readAt)) : '';
+  const rows = S.live && S.live.states.get(n.id);
+  return rows ? nowHtml(rows, "From the Council's public record" + (S.live.block != null ? ', block ' + fmt(S.live.block) : '') + ', read ' + ago(S.live.readAt)) : '';
 }
 function syncLive() {
   const el = $('ec-live'); if (!el) return;
   el.hidden = false;
-  el.textContent = S.live ? 'Live states read ' + ago(S.live.readAt) + (S.live.block != null ? ' at block ' + fmt(S.live.block) : '') : S.liveFailed ? 'Live states are not available right now.' : '';
+  el.textContent = S.live ? (SAMPLE ? 'Sample figures, to review the layout: read ' : 'Live states read ') + ago(S.live.readAt) + (S.live.block != null ? ' at block ' + fmt(S.live.block) : '') : S.liveFailed ? 'Live states are not available right now.' : '';
   el.hidden = !el.textContent;
 }
 async function loadRapids() {
   try {
-    const r = await fetch(RAPIDS.url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
+    const j = await getJson(RAPIDS.url, 'rapids');
     const t = num(j.indexed_at) != null ? j.indexed_at : num(j.at);
     S.rapids = { states: readRapids(j), at: t != null && Number.isFinite(new Date(t).getTime()) ? new Date(t).toISOString() : null };
   } catch (e) {
@@ -837,9 +886,7 @@ async function loadRapids() {
 async function loadLive() {
   const bay = loadRapids();
   try {
-    const r = await fetch(LIVE.url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(LIVE.wait) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
+    const j = await getJson(LIVE.url, 'live');
     S.live = { states: readLive(j), block: num(j.block), readAt: new Date().toISOString() };
     S.liveFailed = false;
   } catch (e) {
@@ -849,8 +896,16 @@ async function loadLive() {
   syncLive();
   if (S.selected && !$('tk-card').hidden) select(S.selected, false);
 }
+// read once on open: one source that does not answer never hides another's figures, and keeps its own last ones
+async function loadOnce() {
+  const one = async (key, src, read) => {
+    try { const rows = read(await getJson(src.url, key)); if (rows) S[key] = { rows, readAt: new Date().toISOString() }; } catch (e) {}
+  };
+  await Promise.all([one('notices', NOTICES, readNotices), one('bay', BAY, readBay)]);
+  if (S.selected && !$('tk-card').hidden && (S.selected.id === 'council-notices' || S.selected.id === 'minima-bay')) select(S.selected, false);
+}
 function startLive() {
-  loadLive();
+  loadLive(); loadOnce();
   setInterval(() => { if (document.visibilityState === 'visible') loadLive(); else syncLive(); }, LIVE.every);
 }
 
@@ -883,5 +938,5 @@ function startLive() {
   }
   root.classList.add('is-ready');
   startLive();
-  window.__ecosystem = { loadLive,  S, select, selectEdge, setTheme, syncFilters, setShowTest, setGroup, setFull, viewAll, tapAt, project, home };   // for checks from the console
+  window.__ecosystem = { loadLive, loadOnce, S, select, selectEdge, setTheme, syncFilters, setShowTest, setGroup, setFull, viewAll, tapAt, project, home };   // for checks from the console
 })();

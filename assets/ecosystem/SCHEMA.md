@@ -95,3 +95,20 @@ last trade (time and block) and open orders are read, with the time of the figur
 trade yet"; when a matcher gives no count of open orders, none is shown. Token ids, the amounts held and everything else in the answer are ignored. If
 Minima Bay does not answer, The Rapids keeps its last figures with their time. With none, it shows no Now section.
 The Pool shows no live state until Minima Bay offers a public read path.
+
+Live states for more parts (founder, 2026-12-04; Batch 1, sources that were already public):
+
+- From the Council's public record, at the same times as above. Approver seats: seals signed so far for the vault on
+  the map and the last seal (time and block). Guardian seats: acts so far. The card: adds, removes and refunds so far.
+  Onchain Watch: the network's block, the block its history is read to (with its time) and how many blocks behind.
+  Minima network: the current block. The record's list of signing keys is never read; each seat by its number waits
+  for a per-seat field in the record.
+- Council notices: read once when the page opens, from `https://stablescouncil.org/council-notices.json`. Only each
+  notice's date is read: how many notices, and the date of the latest.
+- Minima Bay: read once when the page opens, from the public release list its own site reads. Only the newest
+  release's version and date are read (drafts skipped); never who made it, its notes or its files. With no release,
+  it says "none released yet".
+- A source that does not answer keeps its last figures with their time; with none, the part shows no Now section. One
+  source never hides another's figures. Figures and times only.
+- `window.STABLES_ECOSYSTEM_SAMPLE` (set only by the private preview build) gives saved sample figures in place of
+  every read; each Now section then says "Sample figures, to review the layout."
