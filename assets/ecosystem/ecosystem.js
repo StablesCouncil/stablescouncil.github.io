@@ -753,6 +753,11 @@ async function getJson(url, key) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
+// The Bridge (its own public figures, through the foreman, 2026-12-04; same host as The Rapids): the test ETH locked,
+// crossings each way, the last crossing, ETHx out on Minima, and for its validators and guardians the signatures of
+// the group and of each seat by its number. Nothing else of the answer is read.
+const BRIDGE = { url: 'https://rapids.minimabay.org/bridge/api/state' };
+const BRIDGE_IDS = ['bridge', 'ethx', 'bridge-validators', 'bridge-guardians'];
 const EXPLORER_TX = 'https://explorer.minima.global/search?q=';
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -846,6 +851,52 @@ function readRapids(j) {
   out.set('the-rapids', rows);
   return out;
 }
+const AMOUNT = /^\d{1,15}(\.\d{1,18})?$/;
+const amount = (v) => typeof v === 'string' && AMOUNT.test(v) ? v : num(v) != null && v >= 0 ? String(v) : null;
+const iso = (t) => (typeof t === 'string' || num(t) != null) && Number.isFinite(new Date(t).getTime()) ? new Date(t).toISOString() : null;
+const count = (n, one, many) => fmt(n) + ' ' + (n === 1 ? one : many);
+function readSeats(g, withSeals) {
+  if (!g || typeof g !== 'object') return null;
+  const rows = [];
+  if (withSeals && num(g.seals) != null) rows.push({ label: 'Seals so far', text: fmt(g.seals) });
+  if (num(g.signatures) != null) rows.push({ label: 'Signatures so far', text: fmt(g.signatures) });
+  const la = g.last && iso(g.last.at);
+  if (la) rows.push({ label: 'Last signature', text: ago(la) + (num(g.last.block) != null ? ' · block ' + fmt(g.last.block) : '') });
+  if (num(g.seats_last_24h) != null) rows.push({ label: 'Seats that signed in the last 24 hours', text: fmt(g.seats_last_24h) });
+  (Array.isArray(g.seats) ? g.seats : []).filter((s) => s && Number.isInteger(s.seat) && s.seat >= 0 && s.seat <= 99 && num(s.signatures) != null).slice(0, 24).forEach((s) => {
+    const at = iso(s.last_at);
+    rows.push({ label: 'Seat ' + s.seat, text: count(s.signatures, 'signature', 'signatures') + (at ? ' · last ' + ago(at) + (num(s.last_block) != null ? ' · block ' + fmt(s.last_block) : '') : '') });
+  });
+  return rows.length ? rows : null;
+}
+const WAY = { to_minima: 'to Minima', to_sepolia: 'to Sepolia' };
+function readBridge(j) {
+  const out = new Map();
+  if (!j || typeof j !== 'object') return out;
+  const b = j.bridge && typeof j.bridge === 'object' ? j.bridge : null, br = [];
+  if (b) {
+    if (amount(b.test_eth_locked) != null) br.push({ label: 'Test ETH locked', text: amount(b.test_eth_locked) });
+    const c = b.crossings && typeof b.crossings === 'object' ? b.crossings : null, bits = [];
+    if (c && num(c.to_minima) != null) bits.push(fmt(c.to_minima) + ' to Minima');
+    if (c && num(c.to_sepolia) != null) bits.push(fmt(c.to_sepolia) + ' to Sepolia');
+    if (c && num(c.refunds) != null) bits.push(fmt(c.refunds) + ' returned to the sender');
+    if (bits.length) br.push({ label: 'Crossings so far', text: bits.join(' · ') });
+    const lc = b.last_crossing && iso(b.last_crossing.at);
+    // the block of a crossing is a block of Sepolia: it is named so, never mixed with a block of the Minima network
+    if (lc) br.push({ label: 'Last crossing', text: ago(lc) + (WAY[b.last_crossing.direction] ? ' · ' + WAY[b.last_crossing.direction] : '') + (num(b.last_crossing.block) != null ? ' · Sepolia block ' + fmt(b.last_crossing.block) : '') });
+  }
+  if (br.length) out.set('bridge', br);
+  const x = j.ethx && typeof j.ethx === 'object' ? j.ethx : null;
+  if (x && amount(x.out_on_minima) != null) {
+    const xr = [{ label: 'ETHx out on Minima', text: amount(x.out_on_minima) }];
+    if (x.method === 'derived') xr.push({ label: 'How it is worked out', text: 'From the test ETH locked, less what was returned and what is queued to be paid back out; it is not counted on the network.' });
+    out.set('ethx', xr);
+  }
+  const v = readSeats(j.validators, true), g = readSeats(j.guardians, false);
+  if (v) out.set('bridge-validators', v);
+  if (g) out.set('bridge-guardians', g);
+  return out;
+}
 function readNotices(j) {
   if (!Array.isArray(j)) return null;
   const days = j.map((x) => x && typeof x.date === 'string' && DAY.test(x.date) && Number.isFinite(new Date(x.date.slice(0, 10)).getTime()) ? x.date.slice(0, 10) : null).filter(Boolean).sort();
@@ -872,6 +923,13 @@ function liveHtml(n) {
     const rows = S.rapids && S.rapids.states.get(n.id);
     return rows ? nowHtml(rows, "From Minima Bay's public figures for The Rapids" + (S.rapids.at ? ', as of ' + ago(S.rapids.at) : '')) : '';
   }
+  if (BRIDGE_IDS.includes(n.id)) {
+    const rows = S.bridge && S.bridge.states.get(n.id);
+    if (!rows) return '';
+    // figures the Bridge marks as not fresh keep their time and make no fresh claim
+    const when = S.bridge.at ? (S.bridge.stale ? ', last updated ' + ago(S.bridge.at) + ' and not since' : ', as of ' + ago(S.bridge.at)) : '';
+    return nowHtml(rows, "From the Bridge's public figures" + when + (!S.bridge.stale && S.bridge.block != null ? ', network block ' + fmt(S.bridge.block) : ''));
+  }
   if (n.id === 'council-notices') return S.notices ? nowHtml(S.notices.rows, "From the Council's notices file, read " + ago(S.notices.readAt)) : '';
   if (n.id === 'minima-bay') return S.bay ? nowHtml(S.bay.rows, "From Minima Bay's public release list, read " + ago(S.bay.readAt)) : '';
   const rows = S.live && S.live.states.get(n.id);
@@ -892,8 +950,17 @@ async function loadRapids() {
     // a failure keeps the last good figures, which show their own time; with none, The Rapids shows no Now section
   }
 }
+async function loadBridge() {
+  try {
+    const j = await getJson(BRIDGE.url, 'bridge');
+    const a = j.as_of && typeof j.as_of === 'object' ? j.as_of : {};
+    S.bridge = { states: readBridge(j), at: iso(a.at), block: num(a.minima_block), stale: j.stale !== false };
+  } catch (e) {
+    // a failure keeps the last good figures, which show their own time; with none, the Bridge parts show no Now section
+  }
+}
 async function loadLive() {
-  const bay = loadRapids();
+  const bay = Promise.all([loadRapids(), loadBridge()]);
   try {
     const j = await getJson(LIVE.url, 'live');
     S.live = { states: readLive(j), block: num(j.block), readAt: new Date().toISOString() };

@@ -110,6 +110,13 @@ Live states for more parts (founder, 2026-12-04; Batch 1, sources that were alre
   it says "none released yet".
 - Matchers of The Rapids: from Minima Bay's public venue figures, at the same times as The Rapids. Only the batches
   matched so far and the last batch (time and block) are read; nothing else about the matchers.
+- The Bridge (test), ETHx (test), the Bridge validators and the Bridge guardians: from the Bridge's own public figures
+  (`https://rapids.minimabay.org/bridge/api/state`), at the same times as The Rapids. Read: the test ETH locked, the
+  crossings each way and those returned to the sender, the last crossing (time, direction, and its block, named as a Sepolia
+  block); ETHx out on Minima, with one plain line when the Bridge says the figure is worked out and not counted on
+  the network; for the validators and for the guardians, the signatures of the group, the last one (time and block),
+  the seats that signed in the last 24 hours, and each seat by its number. When the Bridge marks its figures as not
+  fresh, they keep their time and make no fresh claim. Nothing else of the answer is read.
 - A source that does not answer keeps its last figures with their time; with none, the part shows no Now section. One
   source never hides another's figures. Figures and times only.
 - `window.STABLES_ECOSYSTEM_SAMPLE` (set only by the private preview build) gives saved sample figures in place of
