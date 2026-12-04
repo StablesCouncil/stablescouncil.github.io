@@ -48,7 +48,7 @@ Rules:
   outlined parts of the ground (the card, trading, the Bridge). The **rows** run from the back (who decides) to the
   front (where it runs). `z0` and `z1` are the back and front edges.
 - **place** puts each part where it acts: `x` across the areas, `z` along the rows. A seat sits above what it acts on;
-  a part that works between two networks (the Bridge, its approvers and guardians) sits on their border. Nothing moves
+  a part that works between two networks (the Bridge, its validators and guardians) sits on their border. Nothing moves
   when a switch changes: parts are shown or hidden in place.
 - **merchants first** (founder, 2026-12-04): `map.focal` names the part the map is built around, the merchant wallet. It
   is the largest part, in the front row (who uses it), and its links are lit when the map opens. `map.ground: "back"`
@@ -108,6 +108,8 @@ Live states for more parts (founder, 2026-12-04; Batch 1, sources that were alre
 - Minima Bay: read once when the page opens, from the public release list its own site reads. Only the newest
   release's version and date are read (drafts skipped); never who made it, its notes or its files. With no release,
   it says "none released yet".
+- Matchers of The Rapids: from Minima Bay's public venue figures, at the same times as The Rapids. Only the batches
+  matched so far and the last batch (time and block) are read; nothing else about the matchers.
 - A source that does not answer keeps its last figures with their time; with none, the part shows no Now section. One
   source never hides another's figures. Figures and times only.
 - `window.STABLES_ECOSYSTEM_SAMPLE` (set only by the private preview build) gives saved sample figures in place of

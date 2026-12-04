@@ -217,15 +217,15 @@
     },
     {
       "id": "bridge-validators",
-      "name": "Bridge approvers (7)",
-      "short": "Bridge approvers",
+      "name": "Bridge validators (7)",
+      "short": "Bridge validators",
       "category": "seat-or-role",
       "layer": 1,
       "group": "bay",
       "order": 2,
       "status": "test",
       "network": "offchain",
-      "summary": "Seven approvers confirm each crossing of the Bridge between Ethereum and Minima; 5 of the 7 must sign. The Council decides who holds these seats, their bond and the fee each way. For this test one team holds every key; before real value the keys move to at least four separate holders.",
+      "summary": "Seven validators confirm each crossing of the Bridge between Ethereum and Minima; 5 of the 7 must sign. The Council decides who holds these seats, their bond and the fee each way. For this test one team holds every key; before real value the keys move to at least four separate holders.",
       "operator": "One team holds every key for this test",
       "roles": [
         "Confirm ETH locked on Ethereum before ETHx is made on Minima, and the way back"
@@ -545,7 +545,7 @@
       "status": "test",
       "network": "sepolia",
       "summary": "Brings ETH from Ethereum to Minima as ETHx, and takes it back. It is in test between Sepolia, Ethereum's test network, and the Minima main network, with test assets that have no value. Every payout waits about a day, so the guardians can act.",
-      "operator": "7 Bridge approvers confirm each crossing; 7 Bridge guardians watch every payout",
+      "operator": "7 Bridge validators confirm each crossing; 7 Bridge guardians watch every payout",
       "roles": [
         "Locks ETH on Ethereum and makes ETHx on Minima",
         "Takes ETHx back and releases the ETH"
@@ -559,7 +559,7 @@
           },
           {
             "address": "0x0EA8CdF654A07d9EbFf2Ce4b02ee497883187b13",
-            "label": "Approvers' verifier (Sepolia)",
+            "label": "Validators' verifier (Sepolia)",
             "network": "sepolia"
           },
           {
@@ -578,7 +578,7 @@
             "network": "minima"
           }
         ],
-        "signatures": "5 of 7 approvers sign any crossing. For this test one team holds every key; before real value the keys move to at least four separate holders.",
+        "signatures": "5 of 7 validators sign any crossing. For this test one team holds every key; before real value the keys move to at least four separate holders.",
         "contract": "Guarded vault on Sepolia (chain id 11155111), deployed at block 12,210,853, with no owner and no upgrade path. On Minima: generation BRIDGE-G1, genesis at block 2,438,406",
         "notes": "Every payout waits about a day. Smallest send-out: 0.001 ETHx. No fee on this test vault.",
         "links": [
@@ -1000,13 +1000,13 @@
       "order": 3,
       "status": "test",
       "network": "offchain",
-      "summary": "Seven guardians watch every payout of the Bridge. One can stop a single payout, three together can freeze, four can release a freeze, and five can move to a backup set of approvers after 7 days frozen. Every stop ends by itself. For this test one team holds every key.",
+      "summary": "Seven guardians watch every payout of the Bridge. One can stop a single payout, three together can freeze, four can release a freeze, and five can move to a backup set of validators after 7 days frozen. Every stop ends by itself. For this test one team holds every key.",
       "operator": "One team holds every key for this test",
       "roles": [
         "Stop a payout (1 of 7)",
         "Freeze (3 of 7)",
         "Release a freeze (4 of 7)",
-        "Move to a backup approver set after 7 days frozen (5 of 7)"
+        "Move to a backup validator set after 7 days frozen (5 of 7)"
       ],
       "technical": {
         "signatures": "1 stops, 3 freeze, 4 release, 5 move to a backup set (of 7)",
@@ -1038,7 +1038,7 @@
       "network": "ethereum",
       "cluster": "bay",
       "summary": "The Bridge between Ethereum's main network and Minima, for real ETH. Before it carries any real value, its keys move to at least four separate holders, each with at most two guardian seats.",
-      "operator": "Nobody: its contracts follow their own rules. Bridge approvers and guardians check it",
+      "operator": "Nobody: its contracts follow their own rules. Bridge validators and guardians check it",
       "roles": [
         "Will bring ETH to Minima as ETHx and take it back"
       ],
@@ -1406,7 +1406,7 @@
       "from": "council",
       "to": "bridge-validators",
       "kind": "governs",
-      "label": "The Council decides the Bridge approvers, their bond and the fee each way"
+      "label": "The Council decides the Bridge validators, their bond and the fee each way"
     },
     {
       "from": "council",
@@ -1580,7 +1580,7 @@
       "from": "bridge-validators",
       "to": "bridge",
       "kind": "signs-for",
-      "label": "5 of the 7 Bridge approvers sign each crossing. For this test one team holds every key; before real value the keys move to at least four separate holders."
+      "label": "5 of the 7 Bridge validators sign each crossing. For this test one team holds every key; before real value the keys move to at least four separate holders."
     },
     {
       "from": "bridge",
@@ -1628,7 +1628,7 @@
       "from": "bridge-guardians",
       "to": "bridge",
       "kind": "signs-for",
-      "label": "Bridge guardians can stop a payout, freeze the Bridge, or move to a backup approver set"
+      "label": "Bridge guardians can stop a payout, freeze the Bridge, or move to a backup validator set"
     },
     {
       "from": "bridge-mainnet",
@@ -1682,7 +1682,7 @@
       "from": "bridge-validators",
       "to": "bridge-mainnet",
       "kind": "signs-for",
-      "label": "The Bridge approvers will sign each crossing, their keys held by at least four separate holders"
+      "label": "The Bridge validators will sign each crossing, their keys held by at least four separate holders"
     },
     {
       "from": "bridge-guardians",

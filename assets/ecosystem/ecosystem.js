@@ -819,7 +819,16 @@ const price = (v) => num(v) == null ? null : v.toLocaleString('en-GB', { maximum
 const PAIR = /^[A-Za-z0-9]{1,16}\/[A-Za-z0-9]{1,16}$/;
 function readRapids(j) {
   const out = new Map();
-  if (!j || typeof j !== 'object' || !Array.isArray(j.markets)) return out;
+  if (!j || typeof j !== 'object') return out;
+  // the matchers: batches matched so far and the last batch (time and block). Nothing else about them is read.
+  const mt = j.matchers && typeof j.matchers === 'object' ? j.matchers : null;
+  if (mt && num(mt.batches_matched) != null) {
+    const mr = [{ label: 'Batches matched so far', text: fmt(mt.batches_matched) }], mb = num(mt.last_batch_block);
+    const la = num(mt.last_batch_at) != null && Number.isFinite(new Date(mt.last_batch_at).getTime()) ? new Date(mt.last_batch_at).toISOString() : null;
+    if (la) mr.push({ label: 'Last batch', text: ago(la) + (mb != null ? ' · block ' + fmt(mb) : '') });
+    out.set('matchers', mr);
+  }
+  if (!Array.isArray(j.markets)) return out;
   const ms = j.markets.filter((m) => m && typeof m.pair === 'string' && PAIR.test(m.pair)).slice(0, 12);
   if (!ms.length) return out;
   const rows = [{ label: 'Markets', text: ms.map((m) => m.pair).join(', ') }];
@@ -859,8 +868,8 @@ function nowHtml(rows, src) {
     + '</dl><p class="ec-now-src">' + esc(src + '.' + SAMPLE_NOTE) + '</p></div>';
 }
 function liveHtml(n) {
-  if (n.id === 'the-rapids') {
-    const rows = S.rapids && S.rapids.states.get('the-rapids');
+  if (n.id === 'the-rapids' || n.id === 'matchers') {
+    const rows = S.rapids && S.rapids.states.get(n.id);
     return rows ? nowHtml(rows, "From Minima Bay's public figures for The Rapids" + (S.rapids.at ? ', as of ' + ago(S.rapids.at) : '')) : '';
   }
   if (n.id === 'council-notices') return S.notices ? nowHtml(S.notices.rows, "From the Council's notices file, read " + ago(S.notices.readAt)) : '';
