@@ -9,8 +9,17 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
-const DATA_URL = (typeof window.STABLES_TOKENOMICS_DATA_URL === 'string' && window.STABLES_TOKENOMICS_DATA_URL)
+const BASE_URL = (typeof window.STABLES_TOKENOMICS_DATA_URL === 'string' && window.STABLES_TOKENOMICS_DATA_URL)
   || 'assets/tokenomics/tokenomics-sample.json';
+/* A smaller minimum than the everyday file carries, down to every address ("?min=100", "?min=all"): a second,
+   larger file with the same schema, read only when a reader asks for it in the "Min. held" setting. */
+const LOW_STEPS = ['0', '1', '10', '100'];
+const ASKED = (() => {
+  try { const v = new URLSearchParams(location.search).get('min'); return v === 'all' ? '0' : (v !== null && LOW_STEPS.includes(v) ? v : null); } catch (e) { return null; }
+})();
+const LARGER_VIEW = false;   // held back until it is proven: "Min. held" offers no smaller sizes and "?min=" opens the everyday view
+const ALL_URL = LARGER_VIEW && /tokenomics-live\.json$/.test(BASE_URL) ? BASE_URL.replace(/live\.json$/, 'live-all.json') : null;
+let DATA_URL = ASKED !== null && ALL_URL ? ALL_URL : BASE_URL;
 /* the explorer's search page for an address: it lists the address's transactions too */
 const EXPLORER = 'https://explorer.minima.global/search?q=';
 const RING_COUNT = 22;            // 0..20 and the "20+" bucket (index 21)
@@ -114,7 +123,7 @@ function prepare(data) {
   S.ringCount = Math.min(RING_COUNT, far + 1);
   S.homeR = Math.min(225, ringRadius(far) + 14);
   HOME_TARGET.z = 34 * S.homeR / 225;
-  const want = String(data.threshold && data.threshold.minBalance != null ? data.threshold.minBalance : '0');
+  const want = String(DATA_URL === ALL_URL && ASKED !== null ? ASKED : (data.threshold && data.threshold.minBalance != null ? data.threshold.minBalance : '0'));
   let idx = CUT_STEPS.findIndex((s) => units(s) === units(want));
   if (idx < 0) { CUT_STEPS.push(want); CUT_STEPS.sort((a, b) => (units(a) < units(b) ? -1 : 1)); idx = CUT_STEPS.indexOf(want); }
   S.proposedIdx = S.cutIdx = idx;
@@ -560,10 +569,14 @@ function renderPanel() {
   const lowTotal = lowCount ? units(th.belowFloorBalanceTotal || '0') : 0n;
   outCount += lowCount; outTotal += lowTotal;
   const held = S.nodes.reduce((a, n) => (n.u > 0n ? a + 1 : a), 0) + lowCount;
-  $('tk-cut-out').textContent = outCount === 0
+  // the larger file is refreshed less often than the everyday one: its own block and day are said where the size is picked
+  const allLead = DATA_URL === ALL_URL && S.data.asOfBlock != null
+    ? 'Every address, as read at block ' + commas(String(S.data.asOfBlock)) + ' on ' + new Date(S.data.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + '; the map with the usual minimum may be more recent. '
+    : '';
+  $('tk-cut-out').textContent = allLead + (outCount === 0
     ? 'Left out: no address.'
     : 'Left out: ' + commas(String(outCount)) + ' addresses holding ' + fmt(outTotal) + ' MINIMA in all (' + fmtPct(share(outTotal)) + ' of the supply).'
-      + (lowCount ? ' Of these, ' + commas(String(lowCount)) + ' hold less than ' + fmt(units(th.floorBalance || '0')) + ' MINIMA each: the map counts them and never draws them, whatever the cutoff.' : '');
+      + (lowCount ? ' Of these, ' + commas(String(lowCount)) + ' hold less than ' + fmt(units(th.floorBalance || '0')) + ' MINIMA each: the map counts them and never draws them, whatever the cutoff.' : ''));
   $('tk-stat-shown').textContent = commas(String(drawnCount));
   $('tk-stat-shown-sub').textContent = 'of ' + commas(String(held)) + ' addresses with a balance';
   $('tk-stat-5').textContent = fmtPct(share(within(5)));
@@ -594,9 +607,33 @@ function wire() {
   const cut = $('tk-cut');
   // one setting among the others: the smallest holding drawn. Sizes under what the file carries would change nothing.
   const floorU = units(String((S.data.threshold && S.data.threshold.floorBalance) || '0'));
-  cut.innerHTML = CUT_STEPS.map((v, i) => (i === S.proposedIdx || units(v) >= floorU ? '<option value="' + i + '">' + fmt(units(v), units(v) < SCALE ? undefined : 0) + '</option>' : '')).join('');
+  // The everyday file offers its own sizes, and the smaller ones (down to "All") as a request for the larger file.
+  // The larger file offers the smaller sizes and the everyday ones; the sizes in between would crowd the list.
+  const all = DATA_URL === ALL_URL, more = !all && !!ALL_URL && S.data.source === 'archive';
+  const everydayU = units(String((S.data.threshold && S.data.threshold.everydayMinBalance) || '1000'));
+  const label = (v) => (units(v) === 0n ? 'All' : fmt(units(v), units(v) < SCALE ? undefined : 0));
+  cut.innerHTML = CUT_STEPS.map((v, i) => {
+    const low = LOW_STEPS.includes(v);
+    if (all ? (low || i === S.proposedIdx || units(v) >= everydayU) : (i === S.proposedIdx || units(v) >= floorU)) return '<option value="' + i + '">' + label(v) + '</option>';
+    return more && low ? '<option value="' + i + '" data-more="1">' + label(v) + '</option>' : '';
+  }).join('');
   cut.value = String(S.cutIdx);
-  const onCut = () => { const i = Number(cut.value); if (i !== S.cutIdx && i >= 0 && i < CUT_STEPS.length) setCut(i); };
+  const onCut = () => {
+    const i = Number(cut.value), opt = cut.options[cut.selectedIndex];
+    if (!(i >= 0 && i < CUT_STEPS.length)) return;
+    const u = units(CUT_STEPS[i]), ask = u === 0n ? 'all' : CUT_STEPS[i];
+    if (opt && opt.dataset.more) {   // not in this file: the page opens again on the larger one, at this size
+      if (cut.disabled) return;
+      cut.disabled = true;
+      $('tk-cut-out').textContent = 'Loading every address. This is a larger file and can take a moment.';
+      try { const to = new URL(location.href); to.searchParams.set('min', ask); location.assign(to.toString()); } catch (e) { cut.disabled = false; }
+      return;
+    }
+    if (i !== S.cutIdx) setCut(i);
+    if (all) {   // the address bar keeps the size, so a reload or a shared link opens the same view
+      try { const to = new URL(location.href); if (u < everydayU) to.searchParams.set('min', ask); else to.searchParams.delete('min'); history.replaceState(null, '', to.toString()); } catch (e) {}
+    }
+  };
   cut.addEventListener('change', onCut); cut.addEventListener('input', onCut);
   $('tk-reset').addEventListener('click', () => { select(null); setFocus(-1, true); });
   $('tk-theme').addEventListener('click', () => setTheme(S.theme === 'dark' ? 'light' : 'dark'));
@@ -751,9 +788,13 @@ function watchBlocks(mapBlock) {
   $('tk-problem-reload').addEventListener('click', () => location.reload());
   let data;
   try {
-    const r = await fetch(DATA_URL, { headers: { Accept: 'application/json' }, cache: 'no-cache' });   // always the newest figures published
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    data = await r.json();
+    const get = async (url) => {
+      const r = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' });   // always the newest figures published
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    };
+    try { data = await get(DATA_URL); }
+    catch (e) { if (DATA_URL === BASE_URL) throw e; DATA_URL = BASE_URL; data = await get(BASE_URL); }   // the larger file did not come: the everyday one
   } catch (e) {
     stage.classList.add('is-empty');
     fail(location.protocol === 'file:'
