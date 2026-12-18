@@ -1,6 +1,11 @@
 /* Tokenomics map feature: time replay.
  * A date slider under the map. Each address is drawn only if it first appeared on or before the chosen
  * date, so a person watches Minima spread outward from the origin. Balances stay today's.
+ * When the history file sits beside the data file (SCHEMA.md item 17), it is read on the first use of the
+ * replay and the steps become month ends: each address is drawn at what it held at that month end, and hidden while it held nothing.
+ * A month end is shown only from stored figures: a file with a month missing, a figure that cannot be read, figures
+ * that do not end at today's, or the mark of a made-up file is not used at all, and the replay stays on first-seen dates.
+ * With that file a second switch, "Flows of the month", draws what moved between the drawn addresses that month.
  * Contract: features/README.md. No import, one export. */
 export default function (api) {
   const S = api.S;
@@ -33,8 +38,8 @@ export default function (api) {
 
   /* ---------- the steps: weeks for a short span, months for a long one ---------- */
   const span = maxDay - minDay;
-  const weekly = span <= 730;
-  const steps = [];
+  let weekly = span <= 730;
+  let steps = [];
   if (weekly) {
     for (let d = minDay; d < maxDay; d += 7) steps.push(d);
   } else {
@@ -49,15 +54,177 @@ export default function (api) {
   }
   steps.push(maxDay);
   if (steps.length < 2) return;
-  const last = steps.length - 1;
+  let first = 0;   // the earliest step: with the history file, the first month end with a stored figure
+  let last = steps.length - 1;
+  let lastDay = maxDay;
 
   function dateWords(day, withDay) {
     const d = new Date(day * DAY);
     return (withDay ? d.getUTCDate() + ' ' : '') + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
   }
   function labelFor(i) {
-    if (i === last) return 'As of ' + dateWords(maxDay, true) + ' (latest)';
-    return 'As of ' + dateWords(steps[i], weekly);
+    if (i === last) return 'As of ' + dateWords(lastDay, true) + ' (latest)';
+    if (H) { const w = monthEndWords(i); return w.charAt(0).toUpperCase() + w.slice(1); }
+    return 'First seen by ' + dateWords(steps[i], weekly);   // today's balances, so never "as of" that date
+  }
+  // "end of March 2024"; with the day when the stored figures stop before the month's last day
+  function monthEndWords(i) {
+    const whole = new Date((steps[i] + 1) * DAY).getUTCDate() === 1;
+    return whole ? 'end of ' + dateWords(steps[i], false) : 'end of ' + dateWords(steps[i], true);
+  }
+  function monthName(label) { return MONTHS[Number(label.slice(5)) - 1] + ' ' + label.slice(0, 4); }
+
+  /* ---------- the history file: month-end balances, read once, only when the replay is used ---------- */
+  let H = null;          // what readHistory returns, or null: no month end is shown
+  let heldNow = null;    // Map(node -> units) at the chosen month end, or null at the latest step
+  let asked = false;
+  const { SCALE } = api.money();
+  const maxF = (() => {
+    let m = 1n;
+    for (const n of S.nodes) if (!n.isOrigin && n.u > m) m = n.u;
+    return Number(m / SCALE) || 1;
+  })();
+  function historyUrl() {
+    const u = String(api.DATA_URL || '');
+    const cut = u.lastIndexOf('/') + 1;
+    const name = u.slice(cut);
+    return /live/.test(name) ? u.slice(0, cut) + name.replace('live', 'history') : null;
+  }
+  // the whole file or nothing: one fault means its other figures cannot be trusted either (SCHEMA.md item 17)
+  function readHistory(h) {
+    if (!h || typeof h !== 'object' || h.madeUp) return null;   // a made-up file is for trying the page, never for showing
+    for (const k of ['months', 'monthEndBlock', 'monthEndDay', 'extra', 'balances', 'flows']) if (!Array.isArray(h[k])) return null;
+    const count = h.months.length, end = count - 1;
+    if (count < 2 || h.monthEndBlock.length !== count || h.monthEndDay.length !== count) return null;
+    const block = Number(h.asOfBlock);
+    if (!S.data || S.data.asOfBlock == null || h.asOfBlock == null || block !== Number(S.data.asOfBlock)) return null;   // made for other figures
+
+    // the months: none missing, each with its own last block and day
+    const ends = [];
+    let monthBefore = 0;
+    for (let i = 0; i < count; i++) {
+      const label = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(h.months[i]));
+      if (!label) return null;
+      const month = Number(label[1]) * 12 + Number(label[2]) - 1;
+      if (i && month !== monthBefore + 1) return null;
+      monthBefore = month;
+      const b = h.monthEndBlock[i];
+      if (!Number.isSafeInteger(b) || b <= (i ? h.monthEndBlock[i - 1] : 0)) return null;
+      const day = parseDay(h.monthEndDay[i]);
+      if (Number.isNaN(day) || new Date(day * DAY).toISOString().slice(0, 10) !== h.monthEndDay[i]) return null;
+      const d = new Date(day * DAY), late = d.getUTCFullYear() * 12 + d.getUTCMonth() - month;
+      // the last day is the day of the read, which can fall just after the last month with blocks
+      if (late !== 0 && !(i === end && late === 1)) return null;
+      ends.push(day);
+    }
+    if (h.monthEndBlock[end] !== block || ends[end] !== parseDay(h.generatedAt)) return null;
+
+    // the balances: each row an address of the two files, its months in order, its figures plain numbers
+    const placed = S.inFile || [], places = placed.length + h.extra.length;
+    const isPlace = (p) => Number.isInteger(p) && p >= 0 && p < places;
+    const isMonth = (m, before) => Number.isInteger(m) && m > before && m < count;
+    const isFigure = (f) => typeof f === 'string' && /^\d+(\.\d+)?$/.test(f);
+    const held = new Map(), extra = [], seen = new Set();
+    let start = count;   // the first month end with a stored figure
+    for (const row of h.balances) {
+      if (!Array.isArray(row) || row.length < 3 || row.length % 2 !== 1 || !isPlace(row[0]) || seen.has(row[0])) return null;
+      seen.add(row[0]);
+      const pts = [];
+      for (let k = 1, before = -1; k < row.length; k += 2) {
+        if (!isMonth(row[k], before) || !isFigure(row[k + 1])) return null;
+        before = row[k];
+        const u = api.units(row[k + 1]);
+        pts.push([row[k], u]);
+        if (u > 0n && row[k] < start) start = row[k];
+      }
+      const n = placed[row[0]];
+      if (!n) extra.push(pts);
+      else if (!n.waypoint) held.set(n, pts);
+    }
+    if (start >= end) return null;   // no past month end to show
+    // the last month end is today: every holder's row must end at the balance the map shows (the file keeps 2 decimals)
+    for (const n of placed) {
+      if (n.waypoint || n.always) continue;   // pass-through addresses carry no balance in the data file
+      const pts = held.get(n), u = pts ? pts[pts.length - 1][1] : 0n;
+      if ((u > n.u ? u - n.u : n.u - u) * 100n >= SCALE) return null;
+    }
+
+    // the flows: two different addresses, the months in order, and no more one way than moved in all
+    for (const row of h.flows) {
+      if (!Array.isArray(row) || row.length < 5 || row.length % 3 !== 2 || !isPlace(row[0]) || !isPlace(row[1]) || row[0] >= row[1]) return null;
+      for (let k = 2, before = -1; k < row.length; k += 3) {
+        if (!isMonth(row[k], before) || !isFigure(row[k + 1]) || !isFigure(row[k + 2]) || api.units(row[k + 2]) > api.units(row[k + 1])) return null;
+        before = row[k];
+      }
+    }
+    if (!isFigure(h.minBalance)) return null;
+    return { held, extra, ends, start, least: api.units(h.minBalance),months: h.months, placed, flows: h.flows, byMonth: null };
+  }
+  // the flows of one month: [[node or null, node or null, "moved", "of which first to second"], ...];
+  // sorted into months once, when the switch is first used. null: an address that has no place on the map.
+  function flowsOf(m) {
+    if (!H.byMonth) {
+      H.byMonth = H.months.map(() => []);
+      const who = (place) => H.placed[Number(place)] || null;
+      for (const row of H.flows) {
+        const a = who(row[0]), b = who(row[1]);
+        for (let k = 2; k < row.length; k += 3) H.byMonth[row[k]].push([a, b, row[k + 1], row[k + 2]]);
+      }
+    }
+    return H.byMonth[m] || [];
+  }
+  function at(pts, m) {   // the balance of the last entry at or before month m; 0 before the first
+    let u = 0n;
+    for (const p of pts) { if (p[0] > m) break; u = p[1]; }
+    return u;
+  }
+  function monthState(i) {
+    if (!H || i === last) { heldNow = null; return; }
+    heldNow = new Map();
+    for (const [n, pts] of H.held) { const u = at(pts, i); if (u > 0n) heldNow.set(n, u); }
+  }
+  // addresses that held at least the file's minimum at the chosen month end and are below the map's minimum today
+  function notDrawn() {
+    if (!heldNow) return 0;
+    let c = 0;
+    for (const pts of H.extra) if (at(pts, idx) >= H.least) c++;
+    for (const [n, u] of heldNow) if (u >= H.least && n.u < S.cut && !n.isOrigin && !n.always) c++;
+    return c;
+  }
+  function useHistory(h) {
+    const r = readHistory(h);
+    if (!r) return false;
+    H = r;
+    steps = r.ends.slice();
+    first = r.start;
+    last = steps.length - 1;
+    lastDay = steps[last];
+    weekly = false;
+    range.max = String(last);
+    range.min = String(first);
+    s1.textContent = dateWords(steps[first], false);
+    s2.textContent = dateWords(lastDay, true);
+    note.textContent = 'Each address is drawn at what it held at the end of the chosen month. Addresses that held at least ' + api.fmt(H.least, 0) + ' Minima then but are below the minimum today are counted, not drawn.';
+    flowLab.hidden = H.flows.length === 0;
+    return true;
+  }
+  // the first use of the replay asks for the file once; without it the replay works on first-seen dates
+  function askHistory(then) {
+    if (asked) { then(); return; }
+    asked = true;
+    const url = historyUrl();
+    if (!url) { then(); return; }
+    const wasLatest = idx === last;
+    fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((h) => {
+        if (h && useHistory(h)) {
+          if (wasLatest) setIdx(last);
+          else { let j = first; while (j < last && steps[j] < cutDay) j++; setIdx(j); }   // the nearest month end
+        }
+        then();
+      });
   }
 
   /* ---------- state and the filter ---------- */
@@ -70,10 +237,26 @@ export default function (api) {
   // at the latest position nothing is hidden, whatever the dates say
   const visible = (n) => {
     if (idx === last) return true;
+    if (heldNow) return n.isOrigin || n.always || heldNow.has(n);
     const d = days[n.i];
     return d === undefined || Number.isNaN(d) || d <= cutDay;
   };
   api.addFilter(visible);
+  // with the history file, a body's size follows what it held at that month end (the core's own formula)
+  api.sizeOf((n, s) => {
+    if (!heldNow || !s || n.isOrigin || n.waypoint) return s;
+    const u = heldNow.get(n);
+    if (u === undefined) return s;
+    const bal = Number(u / SCALE) + Number(u % SCALE) / Number(SCALE);
+    return 0.24 + 3.9 * Math.pow(bal / maxF, 0.36);
+  });
+  api.tipOf((n, tip) => {
+    if (!heldNow || n.isOrigin) return;
+    const u = heldNow.get(n);
+    if (u === undefined) return;
+    tip.u = u;
+    tip.note = 'Held at the ' + monthEndWords(idx) + '.' + (n.always ? '' : ' Today: ' + api.fmt(n.u, 2) + ' Minima.');
+  });
 
   /* ---------- the elements ---------- */
   if (!document.getElementById('tk-replay-style')) {
@@ -114,7 +297,11 @@ export default function (api) {
   const linkLab = document.createElement('label'); linkLab.className = 'tk-check';
   const linkBox = document.createElement('input'); linkBox.type = 'checkbox'; linkBox.id = 'tk-replay-links'; linkBox.setAttribute('role', 'switch');
   linkLab.append(linkBox, document.createTextNode(' Show connections'));
-  head.append(dateEl, linkLab, countEl);
+  // an option that comes with the history file: what moved between the drawn addresses in the chosen month
+  const flowLab = document.createElement('label'); flowLab.className = 'tk-check'; flowLab.hidden = true;
+  const flowBox = document.createElement('input'); flowBox.type = 'checkbox'; flowBox.id = 'tk-replay-flows'; flowBox.setAttribute('role', 'switch');
+  flowLab.append(flowBox, document.createTextNode(' Flows of the month'));
+  head.append(dateEl, linkLab, flowLab, countEl);
 
   const row = document.createElement('div'); row.className = 'tk-replay-row';
   const playBtn = document.createElement('button');
@@ -136,7 +323,10 @@ export default function (api) {
   note.id = 'tk-replay-note'; note.className = 'tk-replay-note';
   note.textContent = 'This shows when each address first appeared; balances are today’s, not the balances on that date.';
 
-  box.append(head, row, scale, note);
+  const flowNote = document.createElement('p');
+  flowNote.id = 'tk-replay-flownote'; flowNote.className = 'tk-replay-note'; flowNote.hidden = true;
+
+  box.append(head, row, scale, flowNote, note);
   slot.appendChild(box);
 
   /* ---------- the connections: one thin line from each address drawn to the nearest drawn address it descends from ---------- */
@@ -162,8 +352,59 @@ export default function (api) {
     tree.visible = pts.length > 0;
     api.dirty();
   }
-  linkBox.addEventListener('change', () => { drawTree(); });
   api.on('paint', drawTree);
+
+  /* ---------- the flows of the month: one line per pair of drawn addresses that moved Minima between them.
+     The more moved, the stronger the line; it is strongest at the address that received. With an address
+     chosen on the map, only its own flows. ---------- */
+  let flowLines = null;
+  function drawFlows() {
+    const on = !!H && flowBox.checked;
+    flowNote.hidden = !on;
+    const T = S.three, THREE = api.THREE;
+    if (!on) { if (flowLines && flowLines.visible) { flowLines.visible = false; api.dirty(); } return; }
+    const sel = S.selected >= 0 ? S.nodes[S.selected] : null;
+    const onMap = (n) => !!n && !!n.pos && (n.waypoint ? S.showWay : api.shown(n) && n.drawSize !== 0);
+    const list = [];
+    let sum = 0n, offCount = 0, offSum = 0n, top = 0;
+    for (const f of flowsOf(idx)) {
+      const a = f[0], b = f[1];
+      if (sel && a !== sel && b !== sel) continue;
+      const u = api.units(f[2]);
+      if (!onMap(a) || !onMap(b)) { offCount++; offSum += u; continue; }
+      const v = Number(f[2]) || 0;
+      sum += u; if (v > top) top = v;
+      list.push([api.bodyOf(a).pos, api.bodyOf(b).pos, v, v > 0 ? Math.max(0, Math.min(1, Number(f[3]) / v)) : 0.5]);
+    }
+    const pairs = (c) => api.commas(String(c)) + (c === 1 ? ' pair' : ' pairs');
+    const when = (idx === last ? 'So far in ' : 'In ') + monthName(H.months[idx]);
+    const amount = (u) => api.fmt(u, u > 0n && u < SCALE ? undefined : 0);   // under 1 Minima, its decimals
+    flowNote.textContent = when + ', about ' + amount(sum) + ' Minima moved between ' + pairs(list.length) + ' of drawn addresses'
+      + (sel ? ' that include the chosen one' : '') + '.'
+      + (offCount ? ' Another ' + amount(offSum) + ' moved between ' + pairs(offCount) + ' where at least one address is not drawn.' : '')
+      + ' A stronger line means more Minima, and each line is strongest at the address that received. Addresses outside this map’s data are not counted.';
+    if (!T || !THREE) return;
+    const pos = [], col = [], c = api.palette().path;
+    for (const [p, q, v, share] of list) {
+      if (p === q) continue;   // two addresses drawn as one body
+      const k = 0.15 + 0.8 * (top > 0 ? Math.log1p(v) / Math.log1p(top) : 0);
+      pos.push(p.x, p.y, p.z, q.x, q.y, q.z);
+      col.push(c.r, c.g, c.b, k * (0.25 + 0.75 * (1 - share)), c.r, c.g, c.b, k * (0.25 + 0.75 * share));
+    }
+    if (!flowLines) {
+      flowLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+      flowLines.frustumCulled = false; T.scene.add(flowLines);
+    }
+    flowLines.geometry.dispose(); flowLines.geometry = new THREE.BufferGeometry();
+    flowLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    flowLines.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));   // the fourth is the strength
+    flowLines.visible = pos.length > 0;
+    api.dirty();
+  }
+  api.on('paint', drawFlows);
+  // one kind of line at a time, so each can be read
+  linkBox.addEventListener('change', () => { if (linkBox.checked) flowBox.checked = false; drawTree(); drawFlows(); });
+  flowBox.addEventListener('change', () => { if (flowBox.checked) linkBox.checked = false; drawTree(); drawFlows(); });
 
   /* ---------- updating ---------- */
   function countDrawn() {
@@ -176,8 +417,10 @@ export default function (api) {
     dateEl.textContent = words;
     range.setAttribute('aria-valuetext', words);
     range.value = String(idx);
-    const c = countDrawn();
-    countEl.textContent = api.commas(String(c)) + (c === 1 ? ' address' : ' addresses') + ' drawn';
+    const c = countDrawn(), more = notDrawn();
+    countEl.textContent = api.commas(String(c)) + (c === 1 ? ' address' : ' addresses') + ' drawn'
+      + (more ? ', ' + api.commas(String(more)) + ' more not drawn' : '');
+    if (!S.three) drawFlows();   // no 3D view, so no paint event: the figures still follow the month
   }
   // the one place that draws: sizes and colours, never more than once per frame
   function flush() {
@@ -192,8 +435,9 @@ export default function (api) {
     paintRaf = requestAnimationFrame(() => { paintRaf = 0; flush(); });
   }
   function setIdx(i) {
-    idx = Math.max(0, Math.min(last, i));
+    idx = Math.max(first, Math.min(last, i));
     cutDay = steps[idx];
+    monthState(idx);
     range.value = String(idx);
     dateEl.textContent = labelFor(idx);
     range.setAttribute('aria-valuetext', labelFor(idx));
@@ -225,7 +469,7 @@ export default function (api) {
     raf = requestAnimationFrame(frame);
   }
   function start() {
-    from = idx >= last ? 0 : idx;
+    from = idx >= last ? first : idx;
     setIdx(from);
     flush();   // show the starting date at once
     playing = true; setPlayLabel();
@@ -233,14 +477,18 @@ export default function (api) {
     raf = requestAnimationFrame(frame);
   }
   playBtn.addEventListener('click', () => {
+    if (!asked) { playBtn.disabled = true; askHistory(() => { playBtn.disabled = false; press(); }); return; }
+    press();
+  });
+  function press() {
     if (reduce()) {   // no animation: one step each press, then start over after the latest
       if (playing) { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-      setIdx(idx >= last ? 0 : idx + Math.max(1, Math.round(last / 12)));
+      setIdx(idx >= last ? first : idx + Math.max(1, Math.round((last - first) / 12)));
       setPlayLabel(); settle();
       return;
     }
     if (playing) stop(); else start();
-  });
+  }
   todayBtn.addEventListener('click', () => {
     playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; }
     setIdx(last); setPlayLabel(); settle();
@@ -253,7 +501,10 @@ export default function (api) {
     setPlayLabel();
     schedule();
   });
-  range.addEventListener('change', () => { setIdx(Number(range.value)); setPlayLabel(); settle(); });
+  range.addEventListener('change', () => {
+    setIdx(Number(range.value)); setPlayLabel(); settle();
+    if (!asked) askHistory(() => { setPlayLabel(); settle(); });   // the month ends replace the first-seen steps
+  });
 
   /* ---------- an address chosen from elsewhere that the date hides: go to today so it shows ---------- */
   api.on('select', (n) => {

@@ -82,3 +82,48 @@ Points worth knowing (settled 2026-12-03):
 14. A link may carry a fourth element: of the Minima moved between the two addresses (the third element), the part sent by the first address to the second. The rest went the other way. `note`, when present at the top of the file, is a plain sentence shown under the method. `names` entries may give the address in its 0x or its Mx form.
 
 15. **Transactions file** (optional, beside the data file, same name with `live` replaced by `tx`): `{ "asOfBlock", "generatedAt", "days", "until", "transactions": [[i, time, moved, direction, id, block], ...] }`. `i` is the place of the link in `links`, `time` the time of the block in seconds (UTC), `moved` the Minima moved as text, `direction` 1 when the first address of the link sent, `id` the transaction id as the explorer names it (null when the archive lacks it), `block` its block. It holds the single transactions of the last `days` days between addresses of the data file. `recent.transactions` in the data file gives `{ "count", "unresolved" }`; the page offers the lists only when it is present.
+
+16. **The larger file** (optional, beside the data file, same name with `live.json` replaced by `live-all.json`, and its own transactions file `tx-all.json`): the same schema with every address that holds Minima, no minimum. The page reads it only when a reader picks a size under the everyday minimum in "Min. held" (All, 1, 10, 100); the address then carries `?min=all`, `?min=1`, `?min=10` or `?min=100`. Its `threshold.everydayMinBalance` gives the minimum of the everyday file it stands beside. When it is absent the page reads the everyday file.
+
+17. **The history file** (optional, beside the data file, same name with `live` replaced by `history`, written
+    by `build-live.mjs --history <file>`): what each address held at each month end and what moved between
+    addresses each month. The page reads it only when the replay is used. When it is absent or
+    refused (see "When the page refuses it"), the replay works on first-seen dates with today's balances, and
+    its steps read "First seen by ...", never as the figures of a month.
+
+    ```
+    {
+      "asOfBlock": 2454876, "generatedAt": "...", "minBalance": "1000",
+      "months":        ["2023-01", "2023-02", ...],            // one per month end, oldest first
+      "monthEndBlock": [ 123456, 234567, ..., 2454876 ],        // last block of the month; the last entry is asOfBlock
+      "monthEndDay":   ["2023-01-31", ..., "2026-12-05"],       // its day; the last entry is the day of generatedAt
+      "extra":   [ { "address", "ring", "hops", "parentAddress", "pathOnly"? }, ... ],
+      "balances": [ [place, month, "balance", month, "balance", ...], ... ],
+      "flows":    [ [first, second, month, "moved", "of which first to second", ...], ... ]
+    }
+    ```
+
+    - **Places.** An address is named by a number: `0` to `nodes.length - 1` are the data file's `nodes`, then
+      its `waypoints`, then `extra` in order. `extra` holds the addresses that held at least `minBalance` at a
+      month end and are not in the data file (they hold less today), plus, marked `pathOnly: 1`, the addresses
+      their paths to the origin pass through. `ring`, `hops` and `parentAddress` are as in `nodes`, on today's
+      full graph. `month` is a place in `months`, from 0.
+    - **Balances.** Change points only: an address holds the balance of its last entry at or before a month,
+      and 0 before its first entry. A month appears only when the shown figure changes. Figures are for
+      reading: whole MINIMA with up to 2 decimals, or 3 significant figures under 0.01. An address with no
+      row held nothing at any month end.
+    - **Flows.** One row per pair of placed addresses that moved Minima between them, `first < second`, then
+      for each month that moved: the month, the Minima moved in both directions, and the part sent by the
+      first address to the second. Same rounding as balances. Split between several senders and receivers as
+      for `links` (item 14). The page draws them behind the "Flows of the month" switch, between the addresses
+      it draws, and counts the others in words.
+    - **Exactness.** The builder counts in exact units and writes the file only when two checks hold: at every
+      month end, everything held by all addresses equals 1,000,000,000 less what left Minima up to that month
+      (the hard check, month by month); and the last month end equals today's balance for every address.
+      A coin created and spent in the same month is in no month end.
+    - **When the page refuses it.** The page shows a month end only from stored figures, and takes the whole file
+      or nothing. It refuses a file marked `madeUp`; one whose `asOfBlock` is missing or differs from the data
+      file's; one with a month missing, repeated or out of order, or whose block or day does not fit its month;
+      one with a figure, a month or a place that cannot be read; and one in which a holder's last figure is not
+      today's balance. The first step is the first month end at which any address has a figure above 0. A month
+      whose stored figures stop before its last day is named with that day.

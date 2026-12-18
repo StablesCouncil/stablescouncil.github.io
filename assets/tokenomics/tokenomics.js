@@ -769,8 +769,8 @@ function watchBlocks(mapBlock) {
       const db = d.block_db != null ? Number(d.block_db) : d.latest_block != null ? Number(d.latest_block) : NaN;
       const live = d.block_live != null ? Number(d.block_live) : db;
       if (!(db > 0)) throw new Error('no block');
-      $('tk-block-live').textContent = String(live);
-      $('tk-block-db').textContent = String(db);
+      $('tk-block-live').textContent = commas(String(live));
+      $('tk-block-db').textContent = commas(String(db));
       const behind = d.block_behind != null && !isNaN(Number(d.block_behind)) ? Number(d.block_behind) : live - db, el = $('tk-block-behind');
       el.hidden = false; el.textContent = (behind > 0 ? '-' : behind < 0 ? '+' : '') + Math.abs(behind).toLocaleString('en-GB');
       $('tk-blocks').hidden = false;
