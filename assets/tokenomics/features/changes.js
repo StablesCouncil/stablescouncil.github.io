@@ -48,7 +48,7 @@ export default function (api) {
       '.tk-root .tk-chg-card p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; line-height: 1.45; color: var(--tk-ink-2); }',
       '.tk-root .tk-chg-card p strong { color: var(--tk-ink); font-weight: 700; font-variant-numeric: tabular-nums; }',
       '.tk-root .tk-chg-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }',
-      '.tk-root .tk-chg-cols h4 { margin: 8px 0 4px; font-size: 15px; font-weight: 800; color: var(--tk-ink); }',
+      '.tk-root .tk-chg-cols h4 { margin: 8px 0 4px; font-size: 1rem; font-weight: 800; color: var(--tk-ink); }',
       '.tk-root .tk-chg-list { list-style: none; margin: 0; padding: 0; }',
       '.tk-root .tk-chg-list .tk-chg-none { padding: 10px 8px; font-size: 14px; color: var(--tk-ink-2); }',
       '.d028-page .tk-root button.tk-chg-btn:not(.agent-fab) { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%;'

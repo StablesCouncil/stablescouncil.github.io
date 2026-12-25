@@ -123,7 +123,11 @@ Points worth knowing (settled 2026-12-03):
       A coin created and spent in the same month is in no month end.
     - **When the page refuses it.** The page shows a month end only from stored figures, and takes the whole file
       or nothing. It refuses a file marked `madeUp`; one whose `asOfBlock` is missing or differs from the data
-      file's; one with a month missing, repeated or out of order, or whose block or day does not fit its month;
+      file's; one with a month repeated or out of order, or whose block or day does not fit its month;
       one with a figure, a month or a place that cannot be read; and one in which a holder's last figure is not
       today's balance. The first step is the first month end at which any address has a figure above 0. A month
       whose stored figures stop before its last day is named with that day.
+    - **Months without a day in the archive.** The builder makes a month only from the archive's days. The
+      archive has no day between 27 January 2023 and March 2023, so `months` has no `2023-02`. Such a month
+      is no step on the page. What moved in it is stored with the next month that has a day, and the page
+      tells that step's flows with their true stretch ("From 28 January 2023 to 31 March 2023").

@@ -484,7 +484,7 @@ function select(n, fly) {
   const par = $('tk-card-parent');
   par.hidden = !n.parent;
   if (n.parent) {
-    par.textContent = n.parent.isOrigin ? 'The origin' : shortAddr(n.parent.address) + (n.parent.waypoint ? ' (holds none now)' : '');
+    par.textContent = n.parent.isOrigin ? 'The origin' : shortAddr(n.parent.address) + (n.parent.waypoint ? ' (holds none)' : '');
     par.disabled = !!n.parent.waypoint;
     par.onclick = () => select(n.parent, true);
   }
@@ -594,8 +594,8 @@ function renderPanel() {
       + '<td class="num">' + fmtPct(p) + '</td></tr>';
   }).join('');
   $('tk-rings').querySelector('tfoot').innerHTML = '<tr><th scope="row">All drawn</th><td class="num">' + commas(String(drawnCount))
-    + '</td><td class="num">' + fmt(drawnTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(drawnTotal)) + '</td></tr>'
-    + (outCount ? '<tr><th scope="row">Left out</th><td class="num">' + commas(String(outCount)) + '</td><td class="num">' + fmt(outTotal, 0) + '</td><td></td><td class="num">' + fmtPct(share(outTotal)) + '</td></tr>' : '');
+    + '</td><td class="num">' + fmt(drawnTotal, 0) + '</td><td class="bar"></td><td class="num">' + fmtPct(share(drawnTotal)) + '</td></tr>'
+    + (outCount ? '<tr><th scope="row">Left out</th><td class="num">' + commas(String(outCount)) + '</td><td class="num">' + fmt(outTotal, 0) + '</td><td class="bar"></td><td class="num">' + fmtPct(share(outTotal)) + '</td></tr>' : '');
 
   emit('panel');
 }
@@ -696,7 +696,7 @@ function wire() {
     let hit = S.byAddr.get(q);
     if (!hit && q.length >= 2) hit = S.nodes.find((n) => nameOf(n).toLowerCase().includes(q));
     if (!hit && q.length >= 4) { const all = S.nodes.filter((n) => n.address.toLowerCase().includes(q)); if (all.length) hit = all[0]; }
-    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none now, so it has no body on the map. Turn on "Pass-through" to see where it sits.'; msg.hidden = false; return; }
+    if (hit && hit.waypoint) { msg.textContent = 'That address moved Minima but holds none, so it has no body on the map. Turn on "Pass-through" to see where it sits.'; msg.hidden = false; return; }
     if (!hit) { msg.textContent = q.length < 4 ? 'Type at least 4 characters of the address, then search again.' : 'No holder on this map matches. Check the address or the name, or paste the address whole (it starts with 0x or Mx).'; msg.hidden = false; return; }
     select(hit, true);
     stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -754,7 +754,7 @@ function fail(text, withReload) {
 /* ---------- where the network, the archive and the map each stand ----------
    The same reading Onchain Watch shows. The map's own block comes from its data file; the other two
    from the Council's archive service, read again every minute. If that service does not answer, the
-   line is not shown. The block of the map's own figures is the tooltip of the update date. */
+   line is not shown. The block of the map's own figures is written beside their day (set at the start). */
 const BLOCKS_URL = (typeof window.STABLES_MINIMA_HOLDINGS_API === 'string' && window.STABLES_MINIMA_HOLDINGS_API.trim()
   ? window.STABLES_MINIMA_HOLDINGS_API.replace(/\/$/, '') : 'https://agent.stablescouncil.org') + '/api/devtools/archive-meta';
 function watchBlocks(mapBlock) {
@@ -809,6 +809,7 @@ function watchBlocks(mapBlock) {
   $('tk-source').parentElement.hidden = true;   // once loaded, the line is left to the settings; the source is named in the method text below
   $('tk-source').textContent = '';
   $('tk-updated').textContent = new Date(data.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });   // the same day as the replay line, wherever the reader is
+  if (data.asOfBlock != null) { $('tk-read-block').textContent = commas(String(data.asOfBlock)); $('tk-read-block-wrap').hidden = false; }   // the block the figures were read at, in plain sight
   if (!sim && data.asOfBlock != null) watchBlocks(Number(data.asOfBlock));
   const lost = data.unreached && Number(data.unreached.addressCount) > 0 ? data.unreached : null;
   $('tk-method').textContent = ((data.threshold && data.threshold.method) || '')

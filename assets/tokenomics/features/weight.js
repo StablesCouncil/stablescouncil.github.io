@@ -76,7 +76,10 @@ export default function (api) {
       return { sent, received: total - sent };
     } catch (e) { return null; }
   }
-  const stretch = () => (win === 1 ? 'the last 24 hours' : 'the last ' + win + ' days');
+  // the stretches are counted back from the day the figures were read, so they name that day, never "the last"
+  const readDay = rec && rec.until && !Number.isNaN(Date.parse(rec.until)) ? new Date(rec.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'the day the figures were read';
+  const spanWords = (d) => (d === 1 ? 'the 24 hours up to ' : 'the ' + d + ' days up to ') + readDay;
+  const stretch = () => spanWords(win);
 
   /* ---- the single transactions of the last days: their own file, read at the first list asked for ---- */
   const hasTx = !!(rec && rec.transactions && Number(rec.transactions.count) > 0);
@@ -271,7 +274,7 @@ export default function (api) {
     return '<ul class="tk-card-links">' + rows.slice(0, 5).map((r) =>
       '<li class="tk-wt-row"><button type="button" class="tk-link-btn"' + (r.o.waypoint ? ' disabled' : ' data-wt-i="' + r.o.i + '"') + '>'
       + '<span class="tk-top-addr">' + esc(api.display(r.o)) + '</span>'
-      + '<span class="tk-top-ring">' + (r.o.waypoint ? 'Holds none now' : esc(api.ringName(r.o.ringIdx))) + '</span>'
+      + '<span class="tk-top-ring">' + (r.o.waypoint ? 'Holds none' : esc(api.ringName(r.o.ringIdx))) + '</span>'
       + '<span class="tk-top-bal">' + api.fmt(r[key], r[key] >= SCALE ? 0 : undefined) + '</span></button>'
       + (hasTx && r.recent ? '<button type="button" class="tk-tx-btn" data-tx-file="' + idxOf.get(r.o) + '" aria-label="List the transactions with ' + esc(api.display(r.o)) + '">List</button>' : '')
       + '</li>').join('') + '</ul>';
@@ -290,7 +293,7 @@ export default function (api) {
       if (txWith !== o || (S.selected >= 0 ? S.nodes[S.selected] : null) !== n) return;   // the reader moved on meanwhile
       const days = win && win < tx.days ? win : tx.days, from = Date.parse(rec.until) / 1000 - days * 86400;
       const rows = (lp ? tx.by.get(lp.i) || [] : []).filter((t) => t[1] == null || t[1] > from);
-      const span = days === 1 ? 'the last 24 hours' : 'the last ' + days + ' days';
+      const span = spanWords(days);
       if (!rows.length) { box.innerHTML = head + '<p id="tk-tx-state">No transaction between these two addresses in ' + span + '. The list reaches back ' + tx.days + ' days.</p>'; return; }
       const nIsFirst = lp.firstIsLow ? a < b : a > b;   // is the picked address the link's first address
       box.innerHTML = head + '<p id="tk-tx-state">' + rows.length + (rows.length === 1 ? ' transaction' : ' transactions') + ' in ' + span + ', newest first. Times are UTC.</p><ul class="tk-tx-list" id="tk-tx-list">'

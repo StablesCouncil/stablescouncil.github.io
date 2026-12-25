@@ -161,7 +161,7 @@
                         <button type="button" class="tk-mark-btn" id="tk-sim-mark" aria-controls="tk-sim-note" hidden><i aria-hidden="true">!</i>Simulated data</button>
                         <span><strong id="tk-source">Loading the map</strong></span>
                         <span class="tk-info">
-                        <span id="tk-updated-wrap">Updated <strong id="tk-updated">…</strong></span>
+                        <span id="tk-updated-wrap">Figures read on <strong id="tk-updated">…</strong><span id="tk-read-block-wrap" hidden> at block <strong id="tk-read-block"></strong></span></span>
                         <span class="tk-blocks" id="tk-blocks" aria-live="polite" hidden>
                             <span>Block live: <strong id="tk-block-live"></strong> <i aria-hidden="true">·</i></span>
                             <span>DB: <strong id="tk-block-db"></strong> <em id="tk-block-behind" title="Blocks the database is behind the network" hidden></em></span>
@@ -199,6 +199,7 @@
                                 <button type="button" class="tk-btn tk-card-close" id="tk-card-close" aria-label="Close and clear the lines" title="Close and clear the lines">&times;</button></span>
                             </div>
                             <p class="tk-card-addr" id="tk-card-addr"></p>
+                            <p class="tk-card-explore"><a class="tk-plain-link" id="tk-card-link" target="_blank" rel="noopener noreferrer">Open in explorer ↗</a></p>
                             <dl>
                                 <dt>Balance</dt><dd class="tk-card-bal" id="tk-card-bal"></dd>
                                 <dt>Share of supply</dt><dd id="tk-card-pct"></dd>
@@ -213,7 +214,6 @@
                                 <ul class="tk-card-links" id="tk-card-links"></ul>
                             </div>
                             <div class="tk-card-actions">
-                                <a class="tk-btn tk-btn--primary" id="tk-card-link" target="_blank" rel="noopener noreferrer">Open in explorer ↗</a>
                                 <button type="button" class="tk-btn" id="tk-card-copy">Copy address</button>
                                 <button type="button" class="tk-btn" id="tk-name-open">Name this address</button>
                                 <button type="button" class="tk-btn" id="tk-name-remove" hidden>Remove my name</button>
@@ -244,10 +244,10 @@
                         <li>Two addresses are linked when Minima has moved between them, in either direction. Only the Minima coin counts.</li>
                         <li>An address sits one ring outside the closest address it is linked to. One that received Minima straight from the origin is on ring 1. One linked to a ring 1 address is on ring 2, however many other links it has.</li>
                         <li>Addresses more than 20 steps away share the last ring, marked 20+.</li>
-                        <li>An address that passed Minima along and holds none now has no body. It still counts as a step.</li>
+                        <li>An address that passed Minima along and holds none has no body. It still counts as a step.</li>
                         <li>Tap a body to see every address it is linked with, drawn as lines and listed in its pop-up.</li>
                         <li>The pop-up lists the MINIMA moved with the addresses on the map, the five largest each way. A green line comes in to the address, an amber line goes out of it; where both happened the line takes the larger. A thicker line means more moved.</li>
-                        <li>Press List in the pop-up, or tap a line on the map, for the single transactions of the last 90 days, each with its date, its amount and a link to the explorer.</li>
+                        <li>Press List in the pop-up, or tap a line on the map, for the single transactions of the 90 days before the figures were read, each with its date, its amount and a link to the explorer.</li>
                         <li>You can give an address a name, for example the exchange it belongs to. The name is kept on your device.</li>
                         <li>The map reads the network. It moves nothing and holds nothing.</li>
                     </ul>

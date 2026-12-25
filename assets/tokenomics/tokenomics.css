@@ -62,7 +62,7 @@
     color: var(--tk-ink);
     padding: 1.1rem 1.1rem 1rem;
 }
-.tk-root .tk-panel p { color: var(--tk-ink-2); font-size: 0.95rem; line-height: 1.55; margin: 0 0 0.75rem; }
+.tk-root .tk-panel p { color: var(--tk-ink-2); font-size: 1rem; line-height: 1.55; margin: 0 0 0.75rem; }
 .tk-root .tk-panel h2 { margin: 0 0 0.6rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; color: var(--tk-ink); }
 .tk-root .tk-panel h3 { margin: 1.25rem 0 0.5rem; font-size: 1rem; font-weight: 800; color: var(--tk-ink); }
 
@@ -175,16 +175,19 @@ html.tk-has-full { overflow: hidden; }
 .tk-card.is-min > :not(.tk-card-head) { display: none !important; }
 .tk-card.is-min .tk-card-head { margin-bottom: 0; }
 .tk-card.is-min .tk-card-short { display: inline; }
-.tk-root .tk-card.is-min .tk-card-head h3 { font-size: 15px; }
-.tk-root .tk-card h3 { margin: 0; font-size: 1.05rem; }
+.tk-root .tk-card.is-min .tk-card-head h3 { font-size: 14px; }
+.tk-root .tk-card h3 { margin: 0; font-size: 1rem; }
 .d028-page .tk-root button.tk-card-close:not(.agent-fab) { width: 44px; padding: 0 !important; border-color: transparent !important; background: transparent !important; font-size: 22px; }
 .tk-card-addr { margin: 0 0 10px; font: 500 13px/1.5 'JetBrains Mono', ui-monospace, monospace; word-break: break-all; color: var(--tk-ink); user-select: all; }
 .tk-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 14px; }
 .tk-card dt { color: var(--tk-ink-3); }
 .tk-card dd { margin: 0; color: var(--tk-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tk-card dd.tk-card-bal { font-size: 1.05rem; font-weight: 800; }
+.tk-card dd.tk-card-bal { font-size: 1rem; font-weight: 800; }
 .d028-page .tk-root button.tk-linkish:not(.agent-fab) { height: auto !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--tk-accent) !important; font: 600 14px/1.3 'JetBrains Mono', ui-monospace, monospace; text-decoration: underline; cursor: pointer; box-shadow: none !important; }
 .d028-page .tk-root button.tk-linkish:not(.agent-fab):disabled { color: var(--tk-ink-2) !important; text-decoration: none; cursor: default; }
+/* a link looks like a link: the explorer opens another site, so it is underlined text, not a button */
+.tk-root .tk-card p.tk-card-explore { margin: -10px 0 4px; }
+.d028-page .tk-root a.tk-plain-link { display: inline-block; padding: 13px 0;   /* 44px to tap */ color: var(--tk-accent); font: 600 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif; text-decoration: underline; }
 .tk-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tk-card-actions .tk-btn { flex: 1 1 auto; }
 
@@ -207,7 +210,7 @@ html.tk-has-full { overflow: hidden; }
 .tk-stat span { display: block; font-size: 13px; line-height: 1.35; color: var(--tk-ink-2); margin-top: 2px; }
 
 .tk-cutoff { padding: 14px; border: 1px solid var(--tk-hair); border-radius: 12px; }
-.tk-cutoff label { display: block; font-size: 15px; font-weight: 700; color: var(--tk-ink); margin-bottom: 4px; }
+.tk-cutoff label { display: block; font-size: 1rem; font-weight: 700; color: var(--tk-ink); margin-bottom: 4px; }
 .tk-cutoff input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--tk-accent); background: transparent; border: 0; padding: 0; }
 .tk-cut-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--tk-ink-3); margin-top: -6px; }
 .tk-root .tk-cutoff p { margin: 8px 0 0; }
@@ -272,7 +275,7 @@ html.tk-has-full { overflow: hidden; }
 .tk-root .tk-how-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 .tk-root .tk-how-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--tk-ink); }
 .d028-page .tk-root button.tk-btn-q:not(.agent-fab) { min-width: 44px; padding-left: 0 !important; padding-right: 0 !important; font-weight: 800; }
-.tk-how ul { margin: 0; padding-left: 1.2rem; color: var(--tk-ink-2); font-size: 0.95rem; line-height: 1.6; }
+.tk-how ul { margin: 0; padding-left: 1.2rem; color: var(--tk-ink-2); font-size: 1rem; line-height: 1.6; }
 .tk-how li { margin-bottom: 4px; }
 
 @media (max-width: 700px) {
@@ -285,6 +288,17 @@ html.tk-has-full { overflow: hidden; }
     .tk-hint { display: none; }
     .tk-table td.bar { display: none; }
     .tk-table thead th.bar { display: none; }
+    /* the ring table on a phone: narrower ring buttons and cell edges, so the figures keep a gap between them */
+    .tk-table th, .tk-table td { padding: 5px 4px; }
+    .d028-page .tk-root button.tk-ring-btn:not(.agent-fab) { min-width: 48px; padding: 0 6px !important; }
+    /* the controls above the map take less of the first screen: the ? button sits beside the search, the three others share one row, the switches sit side by side */
+    .tk-toolbar { gap: 6px; }
+    .d028-page .tk-root .tk-toolbar button.tk-btn:not(.agent-fab):not(.tk-btn-q):not(.tk-btn--primary) { padding: 0 10px !important; }
+    .d028-page .tk-root .tk-toolbar select.tk-select { padding-left: 10px; padding-right: 6px; }
+    .tk-search { flex: 1 1 200px; }
+    .tk-toolbar > #tk-focus, .tk-toolbar > #tk-reset, .tk-toolbar > #tk-theme { order: 2; }   /* the ? button sits beside the search, the three others share the next row */
+    .d028-page .tk-root .tk-meta label.tk-check { gap: 6px; font-size: 13px; }
+    .tk-meta { gap: 0 8px; }
     .d028-page .tk-root button.tk-top-btn:not(.agent-fab) { grid-template-columns: 30px minmax(0, 1fr) 72px; }
     .tk-top-ring, .tk-top-bal { display: none; }
 }

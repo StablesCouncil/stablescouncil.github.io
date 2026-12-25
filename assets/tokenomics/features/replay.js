@@ -3,8 +3,9 @@
  * date, so a person watches Minima spread outward from the origin. Balances stay today's.
  * When the history file sits beside the data file (SCHEMA.md item 17), it is read on the first use of the
  * replay and the steps become month ends: each address is drawn at what it held at that month end, and hidden while it held nothing.
- * A month end is shown only from stored figures: a file with a month missing, a figure that cannot be read, figures
- * that do not end at today's, or the mark of a made-up file is not used at all, and the replay stays on first-seen dates.
+ * A month end is shown only from stored figures: a file with a month repeated or out of order, a figure that cannot be
+ * read, figures that do not end at the data file's, or the mark of a made-up file is not used at all, and the replay stays
+ * on first-seen dates. A month the archive has no day for is no step; the step after it tells its flows with their true stretch.
  * With that file a second switch, "Flows of the month", draws what moved between the drawn addresses that month.
  * Contract: features/README.md. No import, one export. */
 export default function (api) {
@@ -99,14 +100,17 @@ export default function (api) {
     const block = Number(h.asOfBlock);
     if (!S.data || S.data.asOfBlock == null || h.asOfBlock == null || block !== Number(S.data.asOfBlock)) return null;   // made for other figures
 
-    // the months: none missing, each with its own last block and day
-    const ends = [];
+    // the months: in order, none repeated, each with its own last block and day
+    const ends = [], gap = [];   // gap[i]: the archive has no day in the month or months just before month i
     let monthBefore = 0;
     for (let i = 0; i < count; i++) {
       const label = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(h.months[i]));
       if (!label) return null;
       const month = Number(label[1]) * 12 + Number(label[2]) - 1;
-      if (i && month !== monthBefore + 1) return null;
+      if (i && month <= monthBefore) return null;   // repeated or out of order
+      // A month with no day in the archive has no month end and is no step. What moved in it is stored with
+      // the next month that has one, so that step's flows are told with their true stretch of days.
+      gap.push(i > 0 && month !== monthBefore + 1);
       monthBefore = month;
       const b = h.monthEndBlock[i];
       if (!Number.isSafeInteger(b) || b <= (i ? h.monthEndBlock[i - 1] : 0)) return null;
@@ -158,7 +162,7 @@ export default function (api) {
       }
     }
     if (!isFigure(h.minBalance)) return null;
-    return { held, extra, ends, start, least: api.units(h.minBalance),months: h.months, placed, flows: h.flows, byMonth: null };
+    return { held, extra, ends, gap, start, least: api.units(h.minBalance),months: h.months, placed, flows: h.flows, byMonth: null };
   }
   // the flows of one month: [[node or null, node or null, "moved", "of which first to second"], ...];
   // sorted into months once, when the switch is first used. null: an address that has no place on the map.
@@ -204,7 +208,7 @@ export default function (api) {
     range.min = String(first);
     s1.textContent = dateWords(steps[first], false);
     s2.textContent = dateWords(lastDay, true);
-    note.textContent = 'Each address is drawn at what it held at the end of the chosen month. Addresses that held at least ' + api.fmt(H.least, 0) + ' Minima then but are below the minimum today are counted, not drawn.';
+    note.textContent = 'Each address is drawn at what it held at the end of the chosen month. Addresses that held at least ' + api.fmt(H.least, 0) + ' Minima then but are below the minimum on ' + dateWords(lastDay, true) + ' are counted, not drawn.';
     flowLab.hidden = H.flows.length === 0;
     return true;
   }
@@ -255,7 +259,7 @@ export default function (api) {
     const u = heldNow.get(n);
     if (u === undefined) return;
     tip.u = u;
-    tip.note = 'Held at the ' + monthEndWords(idx) + '.' + (n.always ? '' : ' Today: ' + api.fmt(n.u, 2) + ' Minima.');
+    tip.note = 'Held at the ' + monthEndWords(idx) + '.' + (n.always ? '' : ' On ' + dateWords(lastDay, true) + ': ' + api.fmt(n.u, 2) + ' Minima.');
   });
 
   /* ---------- the elements ---------- */
@@ -265,7 +269,7 @@ export default function (api) {
     st.textContent = `
 .tk-root .tk-replay { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--tk-hair); border-radius: 12px; background: var(--tk-surface); color: var(--tk-ink); }
 .tk-root .tk-replay-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 10px; }
-.tk-root .tk-replay-head strong { font-size: 15px; font-weight: 800; color: var(--tk-ink); }
+.tk-root .tk-replay-head strong { font-size: 1rem; font-weight: 800; color: var(--tk-ink); }
 .tk-root .tk-replay-count { font-size: 14px; font-weight: 600; color: var(--tk-ink); font-variant-numeric: tabular-nums; }
 .tk-root .tk-replay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .d028-page .tk-root .tk-replay input.tk-replay-range {
@@ -311,7 +315,7 @@ export default function (api) {
   range.min = '0'; range.max = String(last); range.step = '1'; range.value = String(last);
   range.setAttribute('aria-label', 'Date of the map');
   const todayBtn = document.createElement('button');
-  todayBtn.type = 'button'; todayBtn.id = 'tk-replay-today'; todayBtn.className = 'tk-btn'; todayBtn.textContent = 'Today';
+  todayBtn.type = 'button'; todayBtn.id = 'tk-replay-today'; todayBtn.className = 'tk-btn'; todayBtn.textContent = 'Latest';
   row.append(playBtn, range, todayBtn);
 
   const scale = document.createElement('div'); scale.className = 'tk-replay-scale';
@@ -321,7 +325,7 @@ export default function (api) {
 
   const note = document.createElement('p');
   note.id = 'tk-replay-note'; note.className = 'tk-replay-note';
-  note.textContent = 'This shows when each address first appeared; balances are today’s, not the balances on that date.';
+  note.textContent = 'This shows when each address first appeared; balances are those of ' + dateWords(maxDay, true) + ', not the balances on the chosen date.';
 
   const flowNote = document.createElement('p');
   flowNote.id = 'tk-replay-flownote'; flowNote.className = 'tk-replay-note'; flowNote.hidden = true;
@@ -377,7 +381,15 @@ export default function (api) {
       list.push([api.bodyOf(a).pos, api.bodyOf(b).pos, v, v > 0 ? Math.max(0, Math.min(1, Number(f[3]) / v)) : 0.5]);
     }
     const pairs = (c) => api.commas(String(c)) + (c === 1 ? ' pair' : ' pairs');
-    const when = (idx === last ? 'So far in ' : 'In ') + monthName(H.months[idx]);
+    // a month whose stored figures stop before its last day (the last month stops at the day of the read) says that day;
+    // after months without a day in the archive, the true stretch
+    const early = new Date((steps[idx] + 1) * DAY).getUTCDate() !== 1;
+    // the same when the month before stopped early: this step's flows then start the day after that stop
+    // and when the day of the read falls just after the last month with blocks
+    const late = idx > 0 && (H.gap[idx] || new Date((steps[idx - 1] + 1) * DAY).getUTCDate() !== 1
+      || new Date(steps[idx] * DAY).toISOString().slice(0, 7) !== H.months[idx]);
+    const when = late ? 'From ' + dateWords(steps[idx - 1] + 1, true) + ' to ' + dateWords(steps[idx], true)
+      : 'In ' + monthName(H.months[idx]) + (early ? ' up to ' + dateWords(steps[idx], true) : '');
     const amount = (u) => api.fmt(u, u > 0n && u < SCALE ? undefined : 0);   // under 1 Minima, its decimals
     flowNote.textContent = when + ', about ' + amount(sum) + ' Minima moved between ' + pairs(list.length) + ' of drawn addresses'
       + (sel ? ' that include the chosen one' : '') + '.'

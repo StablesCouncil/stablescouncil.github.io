@@ -88,7 +88,7 @@ export default function (api) {
     if (!a) return;
     const n = S.byAddr.get(a.toLowerCase());
     if (!n) { showNote('That address is not on this map. Check the link for a missing or changed character, or paste the address into the search box above.'); return; }
-    if (n.waypoint) { showNote('That address moved Minima but holds none now, so it has no body on the map. Check the link, or search for another address in the search box above.'); return; }
+    if (n.waypoint) { showNote('That address moved Minima but holds none, so it has no body on the map. Check the link, or search for another address in the search box above.'); return; }
     hideNote();
     if (S.selected === n.i) return;
     api.select(n, true);
