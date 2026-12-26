@@ -1,4 +1,4 @@
-/* Tokenomics map feature: thicker lines where more Minima moved.
+/* Tokenomics map feature: thicker lines where more Minima moved, each with an arrowhead pointing the way most of it went.
  *
  * When the data carries an amount on its links ([a, b, "12345.678"]), the links of the address that is
  * picked are drawn as thin rods, one InstancedMesh, in place of the core's one-pixel lines. A rod's
@@ -34,13 +34,15 @@ export default function (api) {
   });
   /* ---- the last days: when the data says what moved on each recent day, the lines can be kept to a stretch ---- */
   const rec = S.data.recent && Array.isArray(S.data.recent.links) && Number(S.data.recent.days) > 0 ? S.data.recent : null;
-  const recentOf = new Map();            // the link's key -> [day, moved, of which lower index to higher, ...]
+  const recentOf = new Map();            // the link's key -> [day, moved, of which sent by the link's first address to its second, ...]; firstIsLow turns it lower to higher
   if (rec) rec.links.forEach((x) => {
     const l = raw[x[0]]; if (!Array.isArray(l) || !Array.isArray(x[1])) return;
     const a = Number(l[0]), b = Number(l[1]);
     if (a >= 0 && b >= 0 && a < N && b < N && a !== b) recentOf.set(Math.min(a, b) * N + Math.max(a, b), { flat: x[1], firstIsLow: a < b });
   });
   let win = 0;                           // 0: all time; otherwise the number of last days counted
+  let mode = 'tx';                       // what the map shows over the period: 'tx' the transaction lines, 'chg' the changes in holdings, 'both'
+  const linesOn = () => mode !== 'chg';
   const winCache = new Map();
   function inWindow(key) {               // [moved, lower to higher] over the stretch, or null when nothing moved in it
     const r = recentOf.get(key); if (!r) return null;
@@ -106,6 +108,8 @@ export default function (api) {
 
   /* ---- the rods ---- */
   let geo = null, mat = null, mesh = null, capacity = 0, segs = [], from = null;
+  // the arrowheads: one cone a rod, pointing the way most of the Minima went on it (s.dir: 1 start to end, -1 end to start, 0 unknown)
+  let coneGeo = null, coneMat = null, cones = null;
   const UP = new THREE.Vector3(0, 1, 0);
   const dir = new THREE.Vector3(), mid = new THREE.Vector3(), scl = new THREE.Vector3();
   const quat = new THREE.Quaternion(), mtx = new THREE.Matrix4();
@@ -114,23 +118,32 @@ export default function (api) {
   function ensure(T, need) {
     if (!geo) geo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
     if (!mat) mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false });
+    if (!coneGeo) coneGeo = new THREE.ConeGeometry(1, 1, 10);
+    if (!coneMat) coneMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false });
     if (mesh && need <= capacity) return;
     if (mesh) { T.scene.remove(mesh); if (typeof mesh.dispose === 'function') mesh.dispose(); }
+    if (cones) { T.scene.remove(cones); if (typeof cones.dispose === 'function') cones.dispose(); }
     capacity = Math.max(64, Math.ceil(need * 1.5));
     mesh = new THREE.InstancedMesh(geo, mat, capacity);
     mesh.frustumCulled = false; mesh.visible = false;
     T.scene.add(mesh);
+    cones = new THREE.InstancedMesh(coneGeo, coneMat, capacity);
+    cones.frustumCulled = false; cones.visible = false;
+    T.scene.add(cones);
   }
+  function hideRods() { if (mesh) mesh.visible = false; if (cones) cones.visible = false; }
   /* Width is set in pixels, so each rod's radius follows its distance from the camera. */
   function layout() {
     const T = S.three;
-    if (!T || !mesh || !mesh.visible || !from) return;
+    if (!T || !mesh || !mesh.visible || !segs.length) return;
     const h = api.stage.clientHeight || 1;
     const k = Math.tan((T.camera.fov * Math.PI) / 360) / (h / 2);
+    let c = 0;
     segs.forEach((s, i) => {
-      dir.subVectors(s.o.pos, from.pos);
+      const start = (s.a || from).pos;   // a line of the whole map carries its own start; otherwise the picked address
+      dir.subVectors(s.o.pos, start);
       const len = dir.length();
-      mid.addVectors(from.pos, s.o.pos).multiplyScalar(0.5);
+      mid.addVectors(start, s.o.pos).multiplyScalar(0.5);
       if (len < 1e-6) { scl.set(0, 0, 0); quat.identity(); }
       else {
         const r = (s.px / 2) * k * (T.camera.position.distanceTo(mid) || 1);
@@ -139,14 +152,45 @@ export default function (api) {
       }
       mtx.compose(mid, quat, scl);
       mesh.setMatrixAt(i, mtx);
+      if (!cones || !s.dir || len < 1e-6) return;
+      // the arrowhead sits a little past the middle, on the side of the receiver, its tip toward the receiver
+      dir.subVectors(s.o.pos, start).multiplyScalar(s.dir / len);
+      mid.copy(s.dir > 0 ? start : s.o.pos).addScaledVector(dir, len * 0.6);
+      const w = k * (T.camera.position.distanceTo(mid) || 1);
+      const L = Math.min(Math.max(16, s.px * 3) * w, len * 0.35);
+      const R = Math.min(Math.max(6, s.px * 1.6) * w, L * 0.5);
+      quat.setFromUnitVectors(UP, dir);
+      scl.set(R, L, R);
+      mtx.compose(mid, quat, scl);
+      cones.setMatrixAt(c, mtx);
+      cones.setColorAt(c, s.way === 1 ? IN : s.way === 2 ? OUT : (s.color || IN));
+      c += 1;
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (cones) {
+      cones.count = c; cones.visible = c > 0;
+      cones.instanceMatrix.needsUpdate = true;
+      if (cones.instanceColor) cones.instanceColor.needsUpdate = true;
+    }
     lastCam.copy(T.camera.position); lastH = h;
   }
+  const drawnEnd = (o) => !!(o && o.pos && (o.waypoint ? S.showWay : (api.shown(o) && o.drawSize !== 0)));
   function draw(p) {
     const T = S.three; if (!T) return;
     const sel = S.selected >= 0 ? S.nodes[S.selected] : null;
     segs = []; from = sel; let cut = 0;
+    // only the changes in holdings: no line at all, the core's included
+    if (!linesOn()) { hideRods(); if (T.links) T.links.visible = false; api.dirty(); return; }
+    // nothing picked and a period chosen: every link of the whole map that moved Minima in the period
+    if (!sel && win) {
+      recentOf.forEach((r, key) => {
+        const w = inWindow(key); if (!w) return;
+        const a = S.inFile[Math.floor(key / N)], b = S.inFile[key % N];
+        if (!drawnEnd(a) || !drawnEnd(b)) return;
+        // a is the lower place of the file; w[1] went from it to b: the arrow follows the larger way
+        segs.push({ a, o: b, f: toFloat(w[0]), px: MIN_PX, way: 0, dir: w[1] * 2n >= w[0] ? 1 : -1 });
+      });
+    }
     if (sel) sel.links.forEach((o) => {
       if (!o || !o.pos) return;
       if (!(o.waypoint ? S.showWay : (api.shown(o) && o.drawSize !== 0))) return;   // only an end that is drawn
@@ -157,21 +201,25 @@ export default function (api) {
       // a line is drawn for each direction that is switched on; where both are, it takes the larger
       const rin = show.in ? fl.received : 0n, rout = show.out ? fl.sent : 0n;
       if (rin <= 0n && rout <= 0n) { cut += 1; return; }
-      segs.push({ o, f: toFloat(rin >= rout ? rin : rout), px: MIN_PX, way: rin >= rout ? 1 : 2 });
+      // coming in points to the picked address (end to start), going out points away from it
+      segs.push({ o, f: toFloat(rin >= rout ? rin : rout), px: MIN_PX, way: rin >= rout ? 1 : 2, dir: rin >= rout ? -1 : 1 });
     });
     if (!segs.length) {
-      if (mesh) mesh.visible = false;
-      if (cut && T.links) { T.links.visible = false; api.dirty(); }   // switched off: no line at all, the core's included
+      hideRods();
+      if ((cut || (!sel && win)) && T.links) { T.links.visible = false; api.dirty(); }   // switched off or nothing moved: no line at all, the core's included
       return;                                                          // otherwise nothing of ours: the core's lines stay
     }
-    // the widest rod is the largest amount of this address, unless all its amounts are small for this map
+    // the widest rod is the largest amount drawn (of this address, or of the whole map), unless all are small for this map
     const ref = Math.max(segs.reduce((m, s) => Math.max(m, s.f), 0), fileMax / 10000) || 1;
     segs.forEach((s) => { s.px = MIN_PX + (MAX_PX - MIN_PX) * Math.sqrt(Math.min(1, s.f / ref)); });
     ensure(T, segs.length);
     mesh.count = segs.length;
     const base = (p && p.link) || api.palette().link;
     mat.color.set(0xffffff);
-    segs.forEach((s, i) => mesh.setColorAt(i, s.way === 1 ? IN : s.way === 2 ? OUT : base));
+    if (coneMat) coneMat.color.set(0xffffff);
+    // the arrow of a line without a side stands out from its line: lighter in the dark view, darker in the light one
+    const baseColor = new THREE.Color(base).lerp(new THREE.Color(S.theme === 'light' ? 0x0b1220 : 0xffffff), 0.6);
+    segs.forEach((s, i) => { s.color = baseColor; mesh.setColorAt(i, s.way === 1 ? IN : s.way === 2 ? OUT : base); });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.visible = true;
     layout();
@@ -181,10 +229,10 @@ export default function (api) {
   api.on('paint', (p) => draw(p));
   /* a tap on a line opens the list of its transactions */
   if (hasTx && typeof api.onClick === 'function') api.onClick((x, y, reach) => {
-    if (!mesh || !mesh.visible || !from || !segs.length) return false;
-    const a = api.project(from.pos); if (a.z > 1 || a.z < -1) return false;
+    if (!mesh || !mesh.visible || !segs.length) return false;
     let best = null, bestD = Infinity;
     segs.forEach((s) => {
+      const a = api.project((s.a || from).pos); if (a.z > 1 || a.z < -1) return;
       const b = api.project(s.o.pos); if (b.z > 1 || b.z < -1) return;
       const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1;
       const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
@@ -192,6 +240,15 @@ export default function (api) {
       if (d < bestD) { bestD = d; best = s; }
     });
     if (!best || bestD > reach) return false;
+    if (best.a) {
+      // a line of the whole map: the end that holds more is picked, and the list of the two opens in its pop-up
+      const x1 = best.a.waypoint ? null : best.a, x2 = best.o.waypoint ? null : best.o;
+      const pick = !x1 ? x2 : !x2 ? x1 : (x2.u > x1.u ? x2 : x1);
+      if (!pick) return false;
+      api.select(pick, false);
+      showTx(pick, pick === best.a ? best.o : best.a);
+      return true;
+    }
     showTx(from, best.o);
     return true;
   });
@@ -226,7 +283,19 @@ export default function (api) {
       '.tk-root .tk-tx-list .tk-tx-amt { text-align: right; font-weight: 700; }',
       '.tk-root .tk-tx-list .tk-tx-id { grid-column: 1 / -1; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
       '.tk-root .tk-tx-list a { color: var(--tk-accent); text-decoration: underline; }',
-      '@media (max-width: 700px) { .tk-root .tk-wt-card { margin-top: 10px; padding-top: 10px; } }',
+      '.tk-root .tk-latest { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--tk-hair); border-radius: 12px; }',
+      '.tk-root .tk-latest h3 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 800; color: var(--tk-ink); }',
+      '.tk-root .tk-latest p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: var(--tk-ink-2); }',
+      '.tk-root .tk-latest .tk-check { margin: 0 0 10px; }',
+      '.tk-root .tk-lt-list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 440px; overflow-y: auto; border-top: 1px solid var(--tk-hair); }',
+      '.d028-page .tk-root button.tk-lt-row:not(.agent-fab) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: 100%;'
+        + ' height: auto !important; min-height: 44px !important; padding: 6px 8px !important; margin: 0;'
+        + ' border: 0 !important; border-bottom: 1px solid var(--tk-hair) !important; border-radius: 0 !important; background: transparent !important;'
+        + ' color: var(--tk-ink) !important; font: 500 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: pointer; box-shadow: none !important; font-variant-numeric: tabular-nums; }',
+      '.d028-page .tk-root button.tk-lt-row:not(.agent-fab):hover { background: var(--tk-track) !important; }',
+      '.tk-root .tk-lt-amt { text-align: right; font-weight: 700; white-space: nowrap; }',
+      '.tk-root .tk-lt-who { grid-column: 1 / -1; font-size: 13px; color: var(--tk-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '@media (max-width: 700px) { .tk-root .tk-wt-card { margin-top: 10px; padding-top: 10px; } .tk-root .tk-latest { padding: 12px; } }',
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -242,17 +311,120 @@ export default function (api) {
       metaSlot.appendChild(lab);
     });
   }
-  /* the stretch of time the lines cover */
+  /* the period, and what the map shows over it: the transaction lines, the changes in holdings (features/changes.js), or both */
+  const canChange = !!(S.data.pastBalances || S.data.previousGeneratedAt);
+  S.period = { days: 0, mode };
+  function periodChanged() {
+    S.period = { days: win, mode };
+    if (typeof api.emit === 'function') api.emit('period', S.period);
+    api.paint();
+    const cur = S.selected >= 0 ? S.nodes[S.selected] : null;
+    if (txWith && cur) showTx(cur, txWith); else renderCard(cur);
+    renderLatest();
+  }
   if (metaSlot && rec && !document.getElementById('tk-flow-win')) {
     const lab = document.createElement('label'); lab.className = 'tk-check tk-flow-win';
     const sel = document.createElement('select'); sel.className = 'tk-select'; sel.id = 'tk-flow-win';
     const max = Math.floor(Number(rec.days));
     sel.innerHTML = '<option value="0">all time</option>' + [1, 2, 3, 5, 7, 14, 30, 60, 90].filter((d) => d <= max)
       .map((d) => '<option value="' + d + '">' + (d === 1 ? '24 hours' : d + ' days') + '</option>').join('');
-    lab.title = 'The stretch of time the lines cover, counted back from the newest figures'; lab.append(document.createTextNode('Lines over'), sel);
-    sel.addEventListener('change', () => { win = Number(sel.value) || 0; api.paint(); const cur = S.selected >= 0 ? S.nodes[S.selected] : null; if (txWith && cur) showTx(cur, txWith); else renderCard(cur); });
+    lab.title = 'The stretch of time shown, counted back from the newest figures'; lab.append(document.createTextNode('Period'), sel);
+    sel.addEventListener('change', () => { win = Number(sel.value) || 0; periodChanged(); });
     metaSlot.appendChild(lab);
   }
+  // "Show" needs no recent days: with only earlier figures it still turns the changes on (all time)
+  if (canChange && api.slot('meta') && !document.getElementById('tk-show-mode')) {
+    {
+      const lab2 = document.createElement('label'); lab2.className = 'tk-check tk-flow-win';
+      const sel2 = document.createElement('select'); sel2.className = 'tk-select'; sel2.id = 'tk-show-mode';
+      sel2.innerHTML = '<option value="tx">Transactions</option><option value="chg">Changes in holdings</option><option value="both">Both</option>';
+      lab2.title = 'What the map shows over the period: the lines of the transactions, who grew and who shrank, or both';
+      lab2.append(document.createTextNode('Show'), sel2);
+      sel2.addEventListener('change', () => { mode = sel2.value === 'chg' || sel2.value === 'both' ? sel2.value : 'tx'; periodChanged(); });
+      api.slot('meta').appendChild(lab2);
+    }
+  }
+
+  /* ---- the latest transactions of the whole map, under the map ---- */
+  const belowSlot = hasTx ? api.slot('below-stage') : null;
+  let latest = null, latestOpen = false, latestSmall = false, latestShown = 50, keepScroll = 0;
+  if (belowSlot && !document.getElementById('tk-latest')) {
+    latest = document.createElement('section');
+    latest.className = 'tk-latest'; latest.id = 'tk-latest';
+    latest.setAttribute('aria-labelledby', 'tk-latest-title');
+    belowSlot.appendChild(latest);
+    latest.addEventListener('click', (e) => {
+      if (e.target.closest('#tk-latest-open')) { latestOpen = true; latestShown = 50; renderLatest(); return; }
+      if (e.target.closest('#tk-latest-more')) {
+        // the reader stays where they were in the list: its scroll is kept across the redraw
+        const ul = document.getElementById('tk-latest-list'), top = ul ? ul.scrollTop : 0;
+        latestShown += 50; keepScroll = top; renderLatest(); return;
+      }
+      const r = e.target.closest('button[data-lt-place]');
+      if (r) {
+        const l = raw[Number(r.dataset.ltPlace)]; if (!Array.isArray(l)) return;
+        const x = S.inFile[Number(l[0])], y = S.inFile[Number(l[1])];
+        const x1 = x && !x.waypoint ? x : null, y1 = y && !y.waypoint ? y : null;
+        const pick = !x1 ? y1 : !y1 ? x1 : (y1.u > x1.u ? y1 : x1);
+        if (!pick) return;
+        api.select(pick, true);
+        showTx(pick, pick === x ? y : x);
+        if (api.stage && api.stage.scrollIntoView) api.stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+    latest.addEventListener('change', (e) => { if (e.target.id === 'tk-latest-small') { latestSmall = e.target.checked; latestShown = 50; renderLatest(); } });
+  }
+  const ONE = SCALE;   // 1 MINIMA in units
+  function renderLatest() {
+    if (!latest) return;
+    latest.hidden = !linesOn();
+    if (latest.hidden) return;
+    const span = spanWords(win && win < Number(rec.days) ? win : Number(rec.days));
+    const head = '<h3 id="tk-latest-title">Latest transactions</h3>';
+    if (!latestOpen) {
+      latest.innerHTML = head + '<p>Every transaction between two addresses on the map in ' + esc(span) + ', newest first.</p>'
+        + '<button type="button" class="tk-btn" id="tk-latest-open">Show the list</button>';
+      return;
+    }
+    latest.innerHTML = head + '<p id="tk-latest-state">Reading the list…</p>';
+    loadTx().then((tx) => {
+      if (!latestOpen || latest.hidden) return;
+      const days = win && win < tx.days ? win : tx.days, start = Date.parse(rec.until) / 1000 - days * 86400;
+      const all = [];
+      tx.by.forEach((rows) => rows.forEach((t) => { if (t[1] == null || t[1] > start) all.push(t); }));
+      all.sort((p, q) => (Number(q[1]) || 0) - (Number(p[1]) || 0) || Number(q[5]) - Number(p[5]));
+      let small = 0;
+      const list = [];
+      for (const t of all) {
+        let u; try { u = api.units(String(t[2])); } catch (e) { continue; }
+        if (u < ONE && !latestSmall) { small++; continue; }
+        list.push([t, u]);
+      }
+      const sp = spanWords(days);
+      const sum = api.commas(String(list.length)) + (list.length === 1 ? ' transaction' : ' transactions') + ' in ' + sp + ', newest first. Times are UTC.'
+        + (small ? ' ' + api.commas(String(small)) + (small === 1 ? ' transaction' : ' transactions') + ' under 1 MINIMA are hidden.' : '');
+      const rows = list.slice(0, latestShown).map(([t, u]) => {
+        const l = raw[t[0]]; if (!Array.isArray(l)) return '';
+        // t[3] is 1 when the link's first address (l[0]) sent, as showTx reads it
+        const sender = S.inFile[t[3] === 1 ? Number(l[0]) : Number(l[1])], receiver = S.inFile[t[3] === 1 ? Number(l[1]) : Number(l[0])];
+        if (!sender || !receiver) return '';
+        const when = t[1] == null ? 'Block ' + api.commas(String(t[5])) : new Date(t[1] * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+        return '<li><button type="button" class="tk-lt-row" data-lt-place="' + t[0] + '">'
+          + '<span class="tk-lt-when">' + esc(when) + '</span>'
+          + '<span class="tk-lt-amt">' + api.fmt(u, u >= ONE ? 2 : undefined) + ' MINIMA</span>'
+          + '<span class="tk-lt-who">From ' + esc(api.display(sender)) + ' to ' + esc(api.display(receiver)) + '</span></button></li>';
+      }).join('');
+      latest.innerHTML = head + '<p id="tk-latest-state">' + esc(sum) + '</p>'
+        + '<label class="tk-check"><input type="checkbox" id="tk-latest-small" role="switch"' + (latestSmall ? ' checked' : '') + '> Show amounts under 1 MINIMA</label>'
+        + (rows ? '<ul class="tk-lt-list" id="tk-latest-list">' + rows + '</ul>' : '<p>No transaction of 1 MINIMA or more between addresses on the map in this period.</p>')
+        + (list.length > latestShown ? '<button type="button" class="tk-btn" id="tk-latest-more">Show 50 more</button>' : '')
+        + '<p>Press a line to see the two addresses on the map and all their transactions.</p>';
+      if (keepScroll) { const ul = document.getElementById('tk-latest-list'); if (ul) ul.scrollTop = keepScroll; keepScroll = 0; }
+    }).catch(() => {
+      if (latestOpen) latest.innerHTML = head + '<p id="tk-latest-state">The list did not load. Check your connection, then try again.</p><button type="button" class="tk-btn" id="tk-latest-open">Show the list</button>';
+    });
+  }
+  renderLatest();
   const cardSlot = api.slot('card');
   let box = null;
   if (cardSlot) {

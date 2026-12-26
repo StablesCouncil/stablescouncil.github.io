@@ -840,6 +840,7 @@ function watchBlocks(mapBlock) {
     standIn: (f) => { hooks.body.push(f); },
     bodyOf,
     on: (name, f) => { (hooks.on[name] = hooks.on[name] || []).push(f); },
+    emit: (name, arg) => emit(name, arg),   // one feature tells the others (the period and what is shown: 'period')
     slot: (name) => $('tk-slot-' + name),
     dirty: () => { if (S.three) S.three.dirty = true; },
   };

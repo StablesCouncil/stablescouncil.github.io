@@ -58,7 +58,14 @@ Points worth knowing (settled 2026-12-03):
    addresses over all time: `[a, b, "12345.678"]`. Used to draw thicker lines for bigger flows.
 8. **`prevBalance`** on a node and **`previousGeneratedAt`** at the top level (optional): the address's balance
    in the previous data file ("0" if it was not there) and that file's date. Used to show who grew and who
-   shrank. Absent on a first run.
+   shrank. Absent on a first run. The page uses them for the period "all time".
+8b. **`pastBalances`** at the top level and **`past`** on a node (optional, written by `build-live.mjs` when it
+   is given `--history`): `pastBalances` is `{ "days": [1, 2, 3, 5, 7, 14, 30, 60, 90], "blocks": [...],
+   "until": "<time of the newest block read>" }`, where `blocks[i]` is the last block at or before `days[i]`
+   days before `until` (null when the read cannot start there). `past` on a node is the decimal string of what
+   the address held at each of those blocks, in the same order (null where unknown); it is written only when
+   one of them differs from the balance today, so a node without `past` held the same at every point. Used for
+   the changes in holdings over a period. Only the addresses the file draws carry it.
 9. **Owners** need no field: when several addresses carry exactly the same name, the page can draw them as
    one owner.
 

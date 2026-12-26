@@ -1,7 +1,8 @@
-/* Tokenomics map feature: who grew and who shrank since the last update.
+/* Tokenomics map feature: who grew and who shrank over the period chosen.
  *
- * Needs "previousGeneratedAt" at the top of the data and "prevBalance" on the nodes (absent on a first
- * run: then this feature shows nothing). With the switch on, bodies that hold more or less than before
+ * Needs "pastBalances" (periods of days) or "previousGeneratedAt" with "prevBalance" (all time: since the
+ * figures read before); with neither, this feature shows nothing. "Period" and "Show" in weight.js drive it
+ * (the 'period' event). With the changes shown, bodies that hold more or less than at the period's start
  * take one of two colours that are not the ring colours, the others are dimmed; the pop-up says what
  * changed for the address that is picked; the wrap-up lists who grew and who shrank the most.
  * The words always say "grew" or "shrank": the colour is never the only sign. Exact BigInt arithmetic.
@@ -10,19 +11,48 @@ export default function (api) {
   const S = api.S, esc = api.esc, THREE = api.THREE;
   const meta = api.slot('meta');
   const prevAt = S && S.data ? S.data.previousGeneratedAt : null;
-  if (!meta || !prevAt || !S.nodes) return;
+  const PB = S && S.data && S.data.pastBalances && Array.isArray(S.data.pastBalances.days) ? S.data.pastBalances : null;
+  if (!meta || (!prevAt && !PB) || !S.nodes) return;
 
-  /* ---- what each address held before ---- */
-  const delta = new Map();   // node -> { prev, d } in whole units
-  S.nodes.forEach((n) => {
-    if (n.prevBalance == null) return;
-    try { const prev = api.units(n.prevBalance); delta.set(n, { prev, d: n.u - prev }); } catch (e) { /* unreadable: not recorded */ }
-  });
-  if (!delta.size) return;
+  /* ---- what each address held at the start of the period chosen (features/weight.js: "Period" and "Show") ----
+   * A period of days takes the balances the data carries for that many days back ("past" on a node, only where one
+   * differs from today; data.pastBalances names the days). "all time" has no start: it shows the changes since the
+   * figures read before these ones ("prevBalance"), as the page always did. */
+  const cache = new Map();
+  function deltaFor(days) {
+    if (cache.has(days)) return cache.get(days);
+    let out = null;
+    if (!days && prevAt) {
+      out = new Map();
+      S.nodes.forEach((n) => {
+        if (n.prevBalance == null) return;
+        try { const prev = api.units(n.prevBalance); out.set(n, { prev, d: n.u - prev }); } catch (e) { /* unreadable: not recorded */ }
+      });
+    } else if (days && PB) {
+      const k = PB.days.indexOf(days);
+      if (k >= 0 && PB.blocks && PB.blocks[k] != null) {
+        out = new Map();
+        S.nodes.forEach((n) => {
+          if (Array.isArray(n.past)) {
+            if (n.past[k] == null) return;   // not known for this address at that point
+            try { const prev = api.units(String(n.past[k])); out.set(n, { prev, d: n.u - prev }); } catch (e) { /* unreadable */ }
+          } else out.set(n, { prev: n.u, d: 0n });   // the same then as now
+        });
+      }
+    }
+    cache.set(days, out);
+    return out;
+  }
+  let days = S.period ? Number(S.period.days) || 0 : 0;
+  let delta = deltaFor(days);
 
   const date = new Date(prevAt);
-  const when = isNaN(date.getTime()) ? 'the last update' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const whenShort = isNaN(date.getTime()) ? 'the last update' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const when = !prevAt || isNaN(date.getTime()) ? 'the figures read before' :date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const untilIso = (PB && PB.until) || (S.data.recent && S.data.recent.until) || null;
+  const readDay = untilIso && !isNaN(Date.parse(untilIso)) ? new Date(untilIso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'the day the figures were read';
+  // the period in words: "since 25 December 2026" (the figures read before) or "in the 7 days up to 26 December 2026"
+  const periodWords = () => (!days ? 'since ' + when : 'in the ' + (days === 1 ? '24 hours' : days + ' days') + ' up to ' + readDay);
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const abs = (x) => (x < 0n ? -x : x);
   const count = (k, one, many) => api.commas(String(k)) + ' ' + (k === 1 ? one : many);
   function phrase(x) {       // the change in words, with the amount
@@ -68,15 +98,8 @@ export default function (api) {
     document.head.appendChild(st);
   }
 
-  /* ---- the switch and its legend ---- */
-  let on = false;
-  const wrap = document.createElement('label');
-  wrap.className = 'tk-check'; wrap.id = 'tk-changes-switch-wrap';
-  const input = document.createElement('input');
-  input.type = 'checkbox'; input.id = 'tk-changes-switch';
-  wrap.appendChild(input);
-  wrap.appendChild(document.createTextNode(' Changes since ' + whenShort));
-  meta.appendChild(wrap);
+  /* ---- the legend (shown with the changes; "Show" in features/weight.js turns them on) ---- */
+  let on = !!(S.period && S.period.mode && S.period.mode !== 'tx');
   const legend = document.createElement('span');
   legend.className = 'tk-chg-legend'; legend.id = 'tk-changes-legend'; legend.hidden = true;
   legend.innerHTML = '<span><i class="tk-chg-dot tk-chg-dot--up" aria-hidden="true"></i>Grew</span>'
@@ -93,7 +116,7 @@ export default function (api) {
     try { dim.set(api.css('--tk-dim') || '#1b3e5e'); } catch (e) { dim.set('#1b3e5e'); }
   }
   api.colorOf((n, c) => {
-    if (!on) return;
+    if (!on || !delta) return;
     if (stale) { readColours(); stale = false; }
     if (S.focus >= 0 && n.ringIdx !== S.focus && !n.isOrigin) return;   // outside the ring in focus: stays dimmed
     const x = delta.get(n);
@@ -115,9 +138,9 @@ export default function (api) {
   function renderCard() {
     if (!cardBox) return;
     const n = on && S.selected >= 0 ? S.nodes[S.selected] : null;
-    if (!n) { cardBox.hidden = true; cardBox.textContent = ''; return; }
+    if (!n || !delta) { cardBox.hidden = true; cardBox.textContent = ''; return; }
     const x = delta.get(n);
-    cardBox.innerHTML = '<p id="tk-changes-line">' + dot(x) + '<span>Since ' + esc(when) + ':</span> <strong>' + esc(phrase(x)) + '</strong></p>';
+    cardBox.innerHTML = '<p id="tk-changes-line">' + dot(x) + '<span>' + esc(cap(periodWords())) + ':</span> <strong>' + esc(phrase(x)) + '</strong></p>';
     cardBox.hidden = false;
   }
 
@@ -127,7 +150,7 @@ export default function (api) {
   if (analysis) {
     panel = document.createElement('div');
     panel.className = 'tk-chg-panel'; panel.id = 'tk-changes-panel'; panel.hidden = true;
-    panel.innerHTML = '<h3>Changes since ' + esc(when) + '</h3><p id="tk-changes-sum"></p>'
+    panel.innerHTML = '<h3 id="tk-changes-title">Changes</h3><p id="tk-changes-sum"></p>'
       + '<div class="tk-chg-cols"><div><h4>Grew the most</h4><ol class="tk-chg-list" id="tk-changes-grew"></ol></div>'
       + '<div><h4>Shrank the most</h4><ol class="tk-chg-list" id="tk-changes-shrank"></ol></div></div>';
     analysis.appendChild(panel);
@@ -152,6 +175,16 @@ export default function (api) {
   function renderLists() {
     if (!panel) return;
     if (!on) { panel.hidden = true; return; }
+    const title = api.$('tk-changes-title');
+    if (title) title.textContent = 'Changes ' + periodWords();
+    if (!delta) {
+      const sum0 = api.$('tk-changes-sum'), g0 = api.$('tk-changes-grew'), s0 = api.$('tk-changes-shrank');
+      if (sum0) sum0.textContent = !days
+        ? 'There are no earlier figures to compare with. Choose a period of days to see who grew and who shrank in it.'
+        : 'These figures do not carry the balances of that period. Choose another period' + (prevAt ? ', or all time for the changes since the figures read before.' : '.');
+      if (g0) g0.innerHTML = ''; if (s0) s0.innerHTML = '';
+      panel.hidden = false; return;
+    }
     const grew = [], shrank = [];
     let grewSum = 0n, shrankSum = 0n, fresh = 0;
     for (const n of S.nodes) {
@@ -165,10 +198,13 @@ export default function (api) {
     const sum = api.$('tk-changes-sum'), g = api.$('tk-changes-grew'), s = api.$('tk-changes-shrank');
     if (sum) {
       sum.textContent = !grew.length && !shrank.length
-        ? 'No address drawn on the map changed its balance since ' + when + '.'
-        : 'Since ' + when + ', among the addresses drawn, ' + count(grew.length, 'address', 'addresses') + ' grew by ' + api.fmt(grewSum) + ' MINIMA in all and '
+        ? 'No address drawn on the map changed its balance ' + periodWords() + '.'
+        : cap(periodWords()) + ', among the addresses drawn, ' + count(grew.length, 'address', 'addresses') + ' grew by ' + api.fmt(grewSum) + ' MINIMA in all and '
           + count(shrank.length, 'address', 'addresses') + ' shrank by ' + api.fmt(shrankSum) + ' MINIMA in all.'
           + (fresh ? ' Of those that grew, ' + count(fresh, 'is a new address.', 'are new addresses.') : '');
+      // the map draws only the addresses that hold enough when the figures are read: one that fell below is not listed
+      const minHeld = S.data.threshold && S.data.threshold.minBalance;
+      if (Number(minHeld) > 0) sum.textContent += ' The map draws only addresses holding at least ' + api.commas(String(minHeld)) + ' MINIMA when the figures were read, so an address that fell below that is not listed here.';
     }
     if (g) g.innerHTML = rowsHtml(grew.slice(0, 5), 'No address grew.');
     if (s) s.innerHTML = rowsHtml(shrank.slice(0, 5), 'No address shrank.');
@@ -176,9 +212,11 @@ export default function (api) {
   }
 
   /* ---- keeping it in step ---- */
-  input.addEventListener('change', () => {
-    on = input.checked; stale = true;
-    legend.hidden = !on;
+  api.on('period', (p) => {
+    days = p ? Number(p.days) || 0 : 0;
+    on = !!(p && p.mode && p.mode !== 'tx');
+    delta = deltaFor(days); stale = true;
+    legend.hidden = !on || !delta;
     api.paint();
     renderLists(); renderCard();
   });
